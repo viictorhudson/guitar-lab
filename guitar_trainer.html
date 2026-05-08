@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guitar Lab — Plano 20 Semanas</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0e10;
+  --surface: #17171a;
+  --surface2: #1e1e22;
+  --surface3: #26262c;
+  --border: #2e2e36;
+  --border2: #3a3a44;
+  --accent: #c8a96e;
+  --accent2: #e8c98e;
+  --accent-dim: rgba(200,169,110,0.15);
+  --accent-dim2: rgba(200,169,110,0.08);
+  --text: #f0ede8;
+  --text2: #a09a90;
+  --text3: #666060;
+  --green: #4caf7d;
+  --green-dim: rgba(76,175,125,0.15);
+  --red: #e05c5c;
+  --blue: #5b9bd5;
+  --blue-dim: rgba(91,155,213,0.15);
+  --purple: #a78bda;
+  --purple-dim: rgba(167,139,218,0.15);
+  --mono: 'Space Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+/* COURSE SELECTOR */
+.course-sel-btn { flex:1; padding:8px 6px; border-radius:var(--radius); border:1px solid var(--border); background:var(--surface2); color:var(--text2); font-family:var(--mono); font-size:11px; cursor:pointer; text-align:center; transition:all 0.15s; line-height:1.3; }
+.course-sel-btn:hover { border-color:var(--border2); color:var(--text); }
+.course-sel-btn.active { border-color:var(--accent); background:var(--accent-dim); color:var(--accent); }
+
+/* LAYOUT */
+.app { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
+.sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 28px 20px; display: flex; flex-direction: column; gap: 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.main { padding: 32px; overflow-y: auto; }
+
+/* SIDEBAR */
+.logo { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+.logo span { display: block; font-size: 18px; font-weight: 700; letter-spacing: 0; margin-top: 4px; color: var(--text); }
+
+.streak-box { background: var(--accent-dim2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.streak-label { font-size: 11px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+.streak-num { font-family: var(--mono); font-size: 36px; font-weight: 700; color: var(--accent); line-height: 1; }
+.streak-sub { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+.stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat-box { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; text-align: center; }
+.stat-val { font-family: var(--mono); font-size: 20px; color: var(--text); font-weight: 700; }
+.stat-lbl { font-size: 10px; color: var(--text3); letter-spacing: 0.5px; text-transform: uppercase; margin-top: 3px; }
+
+.phase-nav { display: flex; flex-direction: column; gap: 4px; }
+.phase-nav-label { font-size: 10px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+.phase-btn { background: none; border: 1px solid transparent; border-radius: var(--radius); padding: 10px 12px; text-align: left; cursor: pointer; color: var(--text2); font-family: var(--sans); font-size: 13px; transition: all 0.15s; }
+.phase-btn:hover { background: var(--surface2); color: var(--text); }
+.phase-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.phase-btn .pb-num { font-family: var(--mono); font-size: 10px; opacity: 0.6; display: block; margin-bottom: 2px; }
+
+.mini-cal { }
+.mini-cal-label { font-size: 10px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+.mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.mini-day { width: 28px; height: 28px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-family: var(--mono); cursor: pointer; color: var(--text3); background: var(--surface2); border: 1px solid transparent; transition: all 0.12s; }
+.mini-day:hover { border-color: var(--border2); color: var(--text); }
+.mini-day.done { background: var(--green-dim); color: var(--green); border-color: rgba(76,175,125,0.3); }
+.mini-day.today { border-color: var(--accent); color: var(--accent); }
+.mini-day.selected { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.mini-day.future { opacity: 0.3; cursor: default; }
+.mini-day-headers { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-bottom: 4px; }
+.mini-day-hdr { width: 28px; text-align: center; font-size: 9px; color: var(--text3); font-family: var(--mono); }
+
+/* MAIN */
+.page-header { margin-bottom: 28px; }
+.page-title { font-size: 26px; font-weight: 600; color: var(--text); }
+.page-sub { font-size: 14px; color: var(--text2); margin-top: 6px; }
+
+/* WEEK SELECTOR */
+.week-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 28px; }
+.week-tab { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 14px; font-size: 12px; font-family: var(--mono); color: var(--text2); cursor: pointer; transition: all 0.12s; }
+.week-tab:hover { border-color: var(--border2); color: var(--text); }
+.week-tab.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.week-tab.done { border-color: rgba(76,175,125,0.3); color: var(--green); background: var(--green-dim); }
+
+/* SESSION CARD */
+.session-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
+.session-title { font-size: 22px; font-weight: 600; }
+.session-meta { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-family: var(--mono); letter-spacing: 0.3px; }
+.badge-accent { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(200,169,110,0.3); }
+.badge-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(76,175,125,0.3); }
+.badge-blue { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(91,155,213,0.3); }
+.badge-purple { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(167,139,218,0.3); }
+.badge-gray { background: var(--surface3); color: var(--text2); border: 1px solid var(--border); }
+
+.complete-btn { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 18px; color: var(--text2); font-family: var(--sans); font-size: 13px; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.complete-btn:hover { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+.complete-btn.done { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+
+/* BLOCKS */
+.blocks { display: flex; flex-direction: column; gap: 20px; }
+.block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.block-header { padding: 16px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; }
+.block-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.block-icon-warm { background: rgba(230,140,80,0.15); }
+.block-icon-scale { background: var(--blue-dim); }
+.block-icon-lick { background: var(--purple-dim); }
+.block-icon-app { background: var(--green-dim); }
+.block-icon-theory { background: rgba(180,140,200,0.15); }
+.block-time { font-family: var(--mono); font-size: 11px; color: var(--accent); margin-left: auto; }
+.block-progress { font-size: 12px; color: var(--text3); margin-left: 8px; }
+.block-chevron { color: var(--text3); font-size: 12px; transition: transform 0.2s; }
+.block.open .block-chevron { transform: rotate(180deg); }
+.block-body { padding: 20px; display: none; }
+.block.open .block-body { display: block; }
+
+/* EXERCISE */
+.exercise { margin-bottom: 20px; }
+.exercise:last-child { margin-bottom: 0; }
+.ex-title { font-size: 15px; font-weight: 500; margin-bottom: 8px; color: var(--text); }
+.ex-desc { font-size: 13px; color: var(--text2); line-height: 1.7; margin-bottom: 12px; }
+.ex-focus { font-size: 12px; color: var(--text3); font-style: italic; margin-bottom: 12px; line-height: 1.6; }
+
+/* TAB */
+.tab-container { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 14px; }
+.tab-header { padding: 8px 14px; font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: 1px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.tab-body { padding: 14px; overflow-x: auto; }
+.tab-svg { display: block; }
+
+/* CHECKLIST */
+.checklist { display: flex; flex-direction: column; gap: 8px; }
+.check-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; transition: all 0.15s; }
+.check-item:hover { border-color: var(--border2); }
+.check-item.checked { background: var(--green-dim); border-color: rgba(76,175,125,0.3); }
+.check-box { width: 18px; height: 18px; border: 1.5px solid var(--border2); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 1px; transition: all 0.15s; }
+.check-item.checked .check-box { background: var(--green); border-color: var(--green); }
+.check-mark { color: #fff; font-size: 11px; display: none; }
+.check-item.checked .check-mark { display: block; }
+.check-text { font-size: 13px; color: var(--text2); line-height: 1.5; }
+.check-item.checked .check-text { color: var(--green); text-decoration: line-through; opacity: 0.7; }
+
+/* DIVIDER */
+.ex-divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+/* NOTES */
+.notes-area { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; color: var(--text); font-family: var(--sans); font-size: 13px; resize: vertical; min-height: 80px; margin-top: 12px; }
+.notes-area:focus { outline: none; border-color: var(--border2); }
+.notes-label { font-size: 11px; color: var(--text3); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px; }
+
+/* PROGRESS BAR */
+.progress-bar { height: 4px; background: var(--surface3); border-radius: 2px; overflow: hidden; margin-top: 8px; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s; }
+
+/* REFERENCE SONGS */
+.ref-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+.ref-title { font-size: 11px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+.ref-list { display: flex; flex-direction: column; gap: 6px; }
+.ref-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--text2); }
+.ref-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+/* NOTIFICATION */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--surface3); border: 1px solid var(--border2); border-radius: var(--radius); padding: 12px 20px; font-size: 13px; color: var(--text); z-index: 999; transform: translateY(80px); opacity: 0; transition: all 0.3s; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.green { border-color: rgba(76,175,125,0.4); color: var(--green); }
+
+/* EMPTY STATE */
+.empty { text-align: center; padding: 60px 20px; color: var(--text3); font-size: 14px; }
+.empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* EXERCISE CHAT */
+.ex-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.ex-action-btn { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); color: var(--text2); font-family: var(--sans); font-size: 12px; cursor: pointer; transition: all 0.15s; }
+.ex-action-btn:hover { border-color: var(--border2); color: var(--text); }
+.ex-action-btn.chat-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+.ex-action-btn.yt-btn:hover { border-color: #e05c5c; color: #e05c5c; background: rgba(224,92,92,0.1); }
+
+.ex-chat { margin-top: 12px; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface2); display: none; }
+.ex-chat.open { display: block; }
+.ex-chat-header { padding: 10px 14px; font-size: 11px; color: var(--accent); font-family: var(--mono); letter-spacing: 1px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.ex-chat-close { cursor: pointer; color: var(--text3); font-size: 16px; line-height: 1; }
+.ex-chat-close:hover { color: var(--text); }
+.ex-chat-messages { padding: 12px; max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.chat-msg { max-width: 90%; padding: 10px 13px; border-radius: 10px; font-size: 13px; line-height: 1.6; }
+.chat-msg.user { background: var(--accent-dim); color: var(--text); align-self: flex-end; border-bottom-right-radius: 3px; }
+.chat-msg.assistant { background: var(--surface3); color: var(--text2); align-self: flex-start; border-bottom-left-radius: 3px; }
+.chat-msg.assistant strong { color: var(--text); }
+.chat-msg.loading { opacity: 0.5; font-style: italic; }
+.ex-chat-input-row { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); }
+.ex-chat-input { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--text); font-family: var(--sans); font-size: 13px; outline: none; }
+.ex-chat-input:focus { border-color: var(--border2); }
+.ex-chat-send { background: var(--accent-dim); border: 1px solid rgba(200,169,110,0.3); border-radius: 8px; padding: 8px 14px; color: var(--accent); font-family: var(--sans); font-size: 13px; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+.ex-chat-send:hover { background: rgba(200,169,110,0.25); }
+.ex-chat-send:disabled { opacity: 0.4; cursor: default; }
+.quick-replies { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 12px 0; }
+.quick-reply { padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border); background: none; color: var(--text3); font-size: 11px; cursor: pointer; font-family: var(--sans); transition: all 0.12s; }
+.quick-reply:hover { border-color: var(--accent); color: var(--accent); }
+
+/* METRONOME */
+.metro-box { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.metro-title { font-size: 10px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+.metro-bpm-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.metro-bpm-display { font-family: var(--mono); font-size: 28px; font-weight: 700; color: var(--text); min-width: 54px; text-align: center; }
+.metro-bpm-unit { font-size: 10px; color: var(--text3); margin-top: 4px; }
+.metro-adj { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border2); background: var(--surface3); color: var(--text2); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s; user-select: none; }
+.metro-adj:hover { border-color: var(--accent); color: var(--accent); }
+.metro-adj:active { transform: scale(0.92); }
+.metro-slider { width: 100%; accent-color: var(--accent); margin: 4px 0 12px; cursor: pointer; }
+.metro-sig-row { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.metro-sig-btn { flex: 1; min-width: 40px; padding: 5px 4px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface3); color: var(--text3); font-family: var(--mono); font-size: 11px; cursor: pointer; text-align: center; transition: all 0.12s; }
+.metro-sig-btn:hover { border-color: var(--border2); color: var(--text2); }
+.metro-sig-btn.active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+.metro-beats { display: flex; gap: 5px; justify-content: center; margin-bottom: 14px; min-height: 20px; }
+.metro-beat { width: 14px; height: 14px; border-radius: 50%; background: var(--surface3); border: 1px solid var(--border2); transition: background 0.05s; }
+.metro-beat.accent { border-color: var(--accent); }
+.metro-beat.active { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 6px rgba(200,169,110,0.5); }
+.metro-beat.active.downbeat { background: #e8c98e; box-shadow: 0 0 10px rgba(232,201,142,0.6); }
+.metro-play { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border2); background: var(--surface3); color: var(--text2); font-family: var(--sans); font-size: 13px; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.metro-play:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+.metro-play.running { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+.metro-subdivide { display: flex; gap: 4px; margin-bottom: 10px; }
+.metro-sub-btn { flex:1; padding: 4px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface3); color: var(--text3); font-size: 10px; font-family: var(--mono); cursor: pointer; text-align: center; transition: all 0.12s; }
+.metro-sub-btn:hover { color: var(--text2); }
+.metro-sub-btn.active { border-color: var(--blue); background: var(--blue-dim); color: var(--blue); }
+
+/* MACRO */
+.macro-toggle { width:100%; margin-top:10px; padding:7px; border-radius:7px; border:1px solid var(--border); background:none; color:var(--text3); font-family:var(--mono); font-size:10px; letter-spacing:1px; cursor:pointer; transition:all 0.15s; text-align:center; }
+.macro-toggle:hover { border-color:var(--purple); color:var(--purple); background:var(--purple-dim); }
+.macro-toggle.open { border-color:var(--purple); color:var(--purple); background:var(--purple-dim); }
+.macro-panel { display:none; margin-top:12px; border-top:1px solid var(--border); padding-top:12px; }
+.macro-panel.open { display:block; }
+.macro-label { font-size:10px; color:var(--text3); letter-spacing:1px; text-transform:uppercase; margin-bottom:10px; }
+.macro-steps { display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+.macro-step { display:grid; grid-template-columns:18px 1fr 1fr 20px; gap:6px; align-items:center; padding:8px 10px; background:var(--surface3); border:1px solid var(--border); border-radius:8px; transition:border-color 0.15s; }
+.macro-step.active-step { border-color:var(--purple); background:var(--purple-dim); }
+.macro-step.done-step { opacity:0.4; }
+.macro-step-num { font-family:var(--mono); font-size:10px; color:var(--text3); text-align:center; }
+.macro-input { background:var(--surface2); border:1px solid var(--border); border-radius:5px; padding:4px 7px; color:var(--text); font-family:var(--mono); font-size:12px; width:100%; text-align:center; outline:none; }
+.macro-input:focus { border-color:var(--border2); }
+.macro-input-label { font-size:9px; color:var(--text3); text-align:center; display:block; margin-top:2px; }
+.macro-remove { background:none; border:none; color:var(--text3); cursor:pointer; font-size:14px; line-height:1; padding:0; transition:color 0.12s; }
+.macro-remove:hover { color:var(--red); }
+.macro-add-btn { width:100%; padding:6px; border-radius:6px; border:1px dashed var(--border2); background:none; color:var(--text3); font-size:12px; cursor:pointer; transition:all 0.12s; margin-bottom:10px; }
+.macro-add-btn:hover { border-color:var(--accent); color:var(--accent); }
+.macro-status { font-family:var(--mono); font-size:11px; color:var(--purple); text-align:center; min-height:18px; margin-bottom:8px; }
+.macro-run-btn { width:100%; padding:9px; border-radius:8px; border:1px solid var(--border2); background:var(--surface3); color:var(--text2); font-family:var(--sans); font-size:13px; cursor:pointer; transition:all 0.15s; }
+.macro-run-btn:hover { border-color:var(--purple); color:var(--purple); background:var(--purple-dim); }
+.macro-run-btn.running { border-color:var(--green); color:var(--green); background:var(--green-dim); }
+.macro-progress { height:3px; background:var(--surface3); border-radius:2px; margin-bottom:10px; overflow:hidden; }
+.macro-progress-fill { height:100%; background:var(--purple); border-radius:2px; transition:width 0.4s; width:0%; }
+
+/* DAILY BOX */
+.daily-box { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.daily-box-header { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
+.daily-box-title { font-size: 10px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+.daily-box-done-badge { font-size: 10px; padding: 2px 8px; border-radius: 10px; background: var(--green-dim); color: var(--green); border: 1px solid rgba(76,175,125,0.3); }
+.daily-box-chevron { font-size: 11px; color: var(--text3); transition: transform 0.2s; }
+.daily-box.open .daily-box-chevron { transform: rotate(180deg); }
+.daily-box-body { display: none; padding: 0 14px 14px; }
+.daily-box.open .daily-box-body { display: block; }
+.daily-timer { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--text); text-align: center; margin: 10px 0 4px; line-height: 1; }
+.daily-timer.running { color: var(--accent); }
+.daily-timer.done { color: var(--green); }
+.daily-timer-sub { font-size: 10px; color: var(--text3); text-align: center; margin-bottom: 12px; }
+.daily-duration-row { display: flex; gap: 5px; margin-bottom: 12px; }
+.daily-dur-btn { flex:1; padding: 5px 4px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface3); color: var(--text3); font-family: var(--mono); font-size: 11px; cursor: pointer; text-align: center; transition: all 0.12s; }
+.daily-dur-btn:hover { color: var(--text2); }
+.daily-dur-btn.active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+.daily-ex-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.daily-ex-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; background: var(--surface3); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.12s; }
+.daily-ex-item:hover { border-color: var(--border2); }
+.daily-ex-item.checked { background: var(--green-dim); border-color: rgba(76,175,125,0.3); }
+.daily-ex-item .dcb { width: 16px; height: 16px; border: 1.5px solid var(--border2); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 1px; transition: all 0.12s; }
+.daily-ex-item.checked .dcb { background: var(--green); border-color: var(--green); }
+.daily-ex-item .dcm { color: #fff; font-size: 10px; display: none; }
+.daily-ex-item.checked .dcm { display: block; }
+.daily-ex-content { flex: 1; }
+.daily-ex-name { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+.daily-ex-item.checked .daily-ex-name { color: var(--green); text-decoration: line-through; opacity: 0.7; }
+.daily-ex-desc { font-size: 11px; color: var(--text3); line-height: 1.5; }
+.daily-ex-tag { font-size: 9px; font-family: var(--mono); color: var(--text3); margin-top: 3px; }
+.daily-timer-btn { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid var(--border2); background: var(--surface3); color: var(--text2); font-family: var(--sans); font-size: 13px; cursor: pointer; transition: all 0.15s; margin-bottom: 8px; }
+.daily-timer-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+.daily-timer-btn.running { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+.daily-complete-btn { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid rgba(76,175,125,0.3); background: var(--green-dim); color: var(--green); font-family: var(--sans); font-size: 13px; cursor: pointer; transition: all 0.15s; display: none; }
+.daily-complete-btn.visible { display: block; }
+.daily-complete-btn:hover { background: rgba(76,175,125,0.25); }
+.daily-streak-mini { display: flex; gap: 3px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+.daily-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--surface3); border: 1px solid var(--border); }
+.daily-dot.done { background: var(--green); border-color: var(--green); }
+.daily-dot.today { border-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">Guitar Lab<span>Plano 20 Semanas</span><span id="sync-indicator" style="font-size:10px;font-family:var(--mono);color:var(--text3);display:block;margin-top:4px;letter-spacing:0;"></span></div>
+
+    <!-- COURSE SELECTOR -->
+    <div style="display:flex;gap:6px;">
+      <button class="course-sel-btn active" id="cs-0" onclick="setCourse(0)">
+        <span style="font-size:9px;display:block;opacity:0.6;margin-bottom:2px;">CURSO 1</span>
+        CAGED & Improv
+      </button>
+      <button class="course-sel-btn" id="cs-1" onclick="setCourse(1)">
+        <span style="font-size:9px;display:block;opacity:0.6;margin-bottom:2px;">CURSO 2</span>
+        Mayer Method
+      </button>
+    </div>
+
+    <!-- DAILY BOX -->
+    <div class="daily-box open" id="daily-box">
+      <div class="daily-box-header" onclick="toggleDailyBox()">
+        <div class="daily-box-title">
+          ⚡ Daily fundamentals
+          <span class="daily-box-done-badge" id="daily-done-badge" style="display:none">✓ feito hoje</span>
+        </div>
+        <span class="daily-box-chevron">▾</span>
+      </div>
+      <div class="daily-box-body">
+        <div class="daily-timer" id="daily-timer">05:00</div>
+        <div class="daily-timer-sub" id="daily-timer-sub">escolha a duração e toque</div>
+        <div class="daily-duration-row" id="daily-dur-row">
+          <button class="daily-dur-btn" onclick="setDailyDur(5)">5 min</button>
+          <button class="daily-dur-btn active" onclick="setDailyDur(7)">7 min</button>
+          <button class="daily-dur-btn" onclick="setDailyDur(10)">10 min</button>
+          <button class="daily-dur-btn" onclick="setDailyDur(15)">15 min</button>
+        </div>
+        <div class="daily-ex-list" id="daily-ex-list"></div>
+        <button class="daily-timer-btn" id="daily-timer-btn" onclick="toggleDailyTimer()">▶ Iniciar</button>
+        <button class="daily-complete-btn" id="daily-complete-btn" onclick="completeDailyBox()">✓ Marcar daily como feito</button>
+        <div class="daily-streak-mini" id="daily-streak-dots"></div>
+      </div>
+    </div>
+
+    <div class="streak-box">
+      <div class="streak-label">🔥 Streak atual</div>
+      <div class="streak-num" id="streak-num">0</div>
+      <div class="streak-sub">dias consecutivos</div>
+      <div class="progress-bar" style="margin-top:12px;">
+        <div class="progress-fill" id="streak-bar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-val" id="stat-days">0</div>
+        <div class="stat-lbl">Dias treinados</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-weeks">0</div>
+        <div class="stat-lbl">Semanas feitas</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-checks">0</div>
+        <div class="stat-lbl">Exercícios ✓</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-mins">0h</div>
+        <div class="stat-lbl">Tempo total</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="mini-cal-label">Mini calendário</div>
+      <div class="mini-day-headers">
+        <div class="mini-day-hdr">D</div><div class="mini-day-hdr">S</div><div class="mini-day-hdr">T</div>
+        <div class="mini-day-hdr">Q</div><div class="mini-day-hdr">Q</div><div class="mini-day-hdr">S</div>
+        <div class="mini-day-hdr">S</div>
+      </div>
+      <div class="mini-grid" id="mini-cal"></div>
+    </div>
+
+    <!-- METRONOME -->
+    <div class="metro-box">
+      <div class="metro-title">
+        <span>🥁 Metrônomo</span>
+      </div>
+
+      <div class="metro-bpm-row">
+        <button class="metro-adj" onclick="changeBpm(-5)" title="-5">«</button>
+        <button class="metro-adj" onclick="changeBpm(-1)" title="-1">‹</button>
+        <div style="text-align:center;flex:1;">
+          <div class="metro-bpm-display" id="metro-bpm-display">80</div>
+          <div class="metro-bpm-unit">BPM</div>
+        </div>
+        <button class="metro-adj" onclick="changeBpm(1)" title="+1">›</button>
+        <button class="metro-adj" onclick="changeBpm(5)" title="+5">»</button>
+      </div>
+
+      <input type="range" class="metro-slider" id="metro-slider" min="40" max="220" value="80" oninput="setBpm(+this.value)">
+
+      <div style="font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Compasso</div>
+      <div class="metro-sig-row" id="metro-sig-row">
+        <button class="metro-sig-btn" onclick="setSig(2,4)">2/4</button>
+        <button class="metro-sig-btn active" onclick="setSig(4,4)">4/4</button>
+        <button class="metro-sig-btn" onclick="setSig(3,4)">3/4</button>
+        <button class="metro-sig-btn" onclick="setSig(6,8)">6/8</button>
+        <button class="metro-sig-btn" onclick="setSig(5,4)">5/4</button>
+        <button class="metro-sig-btn" onclick="setSig(7,8)">7/8</button>
+      </div>
+
+      <div style="font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Subdivisão</div>
+      <div class="metro-subdivide" id="metro-sub-row">
+        <button class="metro-sub-btn active" onclick="setSub(1)">♩</button>
+        <button class="metro-sub-btn" onclick="setSub(2)">♩♩</button>
+        <button class="metro-sub-btn" onclick="setSub(3)">♩♩♩</button>
+        <button class="metro-sub-btn" onclick="setSub(4)">16th</button>
+      </div>
+
+      <div class="metro-beats" id="metro-beats"></div>
+
+      <button class="metro-play" id="metro-play-btn" onclick="toggleMetro()">▶ Iniciar</button>
+
+      <!-- MACRO -->
+      <button class="macro-toggle" id="macro-toggle-btn" onclick="toggleMacroPanel()">⚡ MACRO / BPM LADDER</button>
+      <div class="macro-panel" id="macro-panel">
+        <div class="macro-label">Sequência de etapas</div>
+        <div class="macro-steps" id="macro-steps"></div>
+        <button class="macro-add-btn" onclick="addMacroStep()">+ Adicionar etapa</button>
+        <div class="macro-progress"><div class="macro-progress-fill" id="macro-progress-fill"></div></div>
+        <div class="macro-status" id="macro-status"></div>
+        <button class="macro-run-btn" id="macro-run-btn" onclick="toggleMacro()">▶ Executar macro</button>
+      </div>
+    </div>
+
+    <div id="phase-nav-container">
+      <div class="phase-nav-label" id="phase-nav-label">Fases</div>
+      <div class="phase-nav" id="phase-nav-btns">
+        <button class="phase-btn active" onclick="setPhase(0)" data-p="0">
+          <span class="pb-num">FASE 1 · SEM 1–5</span>Fundação do braço
+        </button>
+        <button class="phase-btn" onclick="setPhase(1)" data-p="1">
+          <span class="pb-num">FASE 2 · SEM 6–10</span>Braço inteiro
+        </button>
+        <button class="phase-btn" onclick="setPhase(2)" data-p="2">
+          <span class="pb-num">FASE 3 · SEM 11–15</span>Expressão & estilo
+        </button>
+        <button class="phase-btn" onclick="setPhase(3)" data-p="3">
+          <span class="pb-num">FASE 4 · SEM 16–20</span>Síntese & domínio
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="page-header">
+      <div class="page-title" id="main-title">Semana 1</div>
+      <div class="page-sub" id="main-sub">Selecione um dia para ver os exercícios</div>
+    </div>
+
+    <div class="week-tabs" id="week-tabs"></div>
+
+    <div id="day-selector" style="margin-bottom:24px; display:flex; gap:8px; flex-wrap:wrap;"></div>
+
+    <div id="session-content">
+      <div class="empty"><div class="empty-icon">🎸</div>Selecione uma semana e um dia para começar</div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA ──────────────────────────────────────────────────────────────────
+
+const PLAN = [
+  // FASE 1
+  { week:1, phase:0, title:"CAGED: as 5 formas de acorde no braço", goal:"Visualizar o braço como um mapa contínuo, não como ilhas isoladas",
+    days:[
+      { day:"Seg", label:"CAGED — formas E e A", duration:45, blocks:[
+          { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+              { title:"Cromático em semicolcheias", desc:"Dedos 1-2-3-4 em todas as cordas, casa 5 a 8. Metrônomo em 80bpm. Foco: pressão mínima para soar limpo.", checks:["Todas as notas soando sem buzz","Dedos alternando sem tensão no pulso"] }
+          ]},
+          { type:"scale", label:"Forma E e A do CAGED", icon:"🗺️", time:"18 min", exercises:[
+              { title:"Forma E — acorde de A no braço", desc:"A forma 'E' do CAGED usada em A fica na casa 5. Localize a raiz na corda 6. Agora toque a forma completa (barra na casa 5).", tab: svgCAGED_E(), checks:["Raiz localizada na corda 6, casa 5","Forma inteira soando limpa","Memorizar: raiz sempre na 6ª corda desta forma"] },
+              { title:"Forma A — acorde de A no braço", desc:"A forma 'A' em A fica na casa 12 (ou deixar aberta). A raiz fica na corda 5. Conecte as duas formas.", tab: svgCAGED_A(), checks:["Raiz localizada na corda 5","Conectar mentalmente forma E → forma A","Tocar as duas formas sem pausar entre elas"] }
+          ]},
+          { type:"app", label:"Aplicação musical", icon:"🎵", time:"12 min", exercises:[
+              { title:"Improv livre sobre backing blues em A", desc:"Use as notas ao redor da forma E do CAGED. Não pense em escala — pense em quais notas ficam 'dentro' do acorde de A.", checks:["Ficar na tonalidade por 5 min","Usar as duas formas em algum momento","Não travar num único ponto do braço"] },
+          ]},
+          { type:"theory", label:"Reflexão", icon:"📖", time:"7 min", exercises:[
+              { title:"Anotar: o que descobriu hoje", desc:"Escreva o que foi difícil e o que ficou claro. Isso acelera o aprendizado.", note:true, checks:["Notas salvas"] }
+          ]}
+      ]},
+      { day:"Ter", label:"CAGED — formas G e C", duration:45, blocks:[
+          { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+              { title:"Spider exercise — independência de dedos", desc:"Casa 5: dedo 1 na corda 6, dedo 2 na corda 5, dedo 3 na corda 4, dedo 4 na corda 3. Mova só um dedo de cada vez para a próxima casa. 80bpm.", checks:["Movimento limpo sem tensão","Cada nota soa isolada"] }
+          ]},
+          { type:"scale", label:"Formas G e C do CAGED", icon:"🗺️", time:"20 min", exercises:[
+              { title:"Forma G — acorde de A", desc:"A forma G em A fica entre as casas 7-10. Raiz na corda 6 (casa 5 equivalente movida). É uma forma espalhada — use bem os dedos.", tab: svgCAGED_G(), checks:["Forma G mapeada no braço","Raiz identificada","Sons limpos em todas as notas"] },
+              { title:"Forma C — acorde de A", desc:"A forma C em A fica ao redor da casa 9. Raiz na corda 5. Esta forma tem muito espaço para licks melódicos.", checks:["Forma C localizada","Conectar G → C mentalmente"] }
+          ]},
+          { type:"app", label:"Aplicação + forma D", icon:"🎵", time:"12 min", exercises:[
+              { title:"Forma D e conexão completa", desc:"Forma D em A: casa 12 região. Agora toque as 5 formas sequencialmente pelo braço, de baixo para cima em A.", tab: svgCAGED_D(), checks:["Todas as 5 formas tocadas em sequência","Consegue nomear em qual forma está tocando","Movimento pelo braço sem paralisação"] }
+          ]},
+          { type:"theory", label:"Reflexão", icon:"📖", time:"5 min", exercises:[
+              { title:"Quiz mental", desc:"Feche os olhos. Tente visualizar onde estão as 5 formas em A no braço. Se travar, volte às formas E e A.", note:true, checks:["Revisão feita"] }
+          ]}
+      ]},
+      { day:"Qua", label:"Pentatônica nas 5 formas CAGED", duration:45, blocks:[
+          { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+              { title:"Bends com metrônomo", desc:"Bend de tom inteiro na 2ª corda, casa 10 (Am). Segure o bend por 4 tempos. Solta. Repita. Foco total na afinação — use o afinador.", checks:["Afinação do bend checada com afinador","Sem tensão desnecessária no antebraço"] }
+          ]},
+          { type:"scale", label:"Pentatônica sobre cada forma CAGED", icon:"🗺️", time:"22 min", exercises:[
+              { title:"Pentatônica menor em Am — posições 1 e 2", desc:"Você já conhece a posição 1 (caixinha). Agora: posição 2 começa onde a posição 1 termina. A raiz sobe 2 casas na corda 1.", tab: svgPenta12(), checks:["Posição 1 fluida sem olhar","Posição 2 aprendida","Conectar 1→2 sem pausa"] },
+              { title:"Posições 3, 4 e 5 da pentatônica menor", desc:"Avance pelo braço. Cada posição compartilha notas com a anterior. O segredo é a nota de sobreposição.", tab: svgPenta345(), checks:["Posição 3 localizada (casa 9-12 em Am)","Posição 4 localizada (casa 12-15 em Am)","Posição 5 conecta de volta à posição 1"] }
+          ]},
+          { type:"app", label:"Jam — percorrendo o braço", icon:"🎵", time:"10 min", exercises:[
+              { title:"Solo de ponta a ponta", desc:"Backing track blues em Am. Regra: comece na casa 5 e tente chegar até a casa 17 no solo, usando pelo menos 3 posições diferentes.", checks:["Usou mais de 2 posições","Não travou numa região","Usou pelo menos 1 bend expressivo"] }
+          ]},
+          { type:"theory", label:"Reflexão", icon:"📖", time:"5 min", exercises:[
+              { title:"Quais posições travam mais?", note:true, desc:"Anote quais posições precisam de mais trabalho.", checks:["Pontos fracos anotados"] }
+          ]}
+      ]},
+      { day:"Qui", label:"Licks no estilo Mayer & SRV", duration:45, blocks:[
+          { type:"warm", label:"Aquecimento", icon:"🤝", time:"7 min", exercises:[
+              { title:"Vibrato no bend — 4 variações", desc:"Posição 1 em Am, 2ª corda casa 10. 1) Bend sem vibrato. 2) Vibrato largo e lento. 3) Vibrato estreito e rápido. 4) Bend + vibrato combinados.", checks:["4 variações executadas","Vibrato consistente (não irregular)"] }
+          ]},
+          { type:"lick", label:"Licks essenciais — estilo blues-rock", icon:"🎸", time:"25 min", exercises:[
+              { title:"Lick 1 — pentatônica com hammer e pull-off", desc:"Clássico do vocabulário Mayer/SRV. Posição 1 em Am. Hammer-on do 5 para o 7 na 2ª corda, pull-off de volta. Adicione bend no final.", tab: svgLick1(), checks:["Hammer-on limpo (nota soa sem plectar)","Pull-off articulado","Bend afinado no final","Velocidade: 90bpm"] },
+              { title:"Lick 2 — double stop em quartas", desc:"Double stops em quartas: John Mayer usa isso o tempo todo. Toque as cordas 2 e 3 juntas nas casas 7 e 8, depois 8 e 9, depois 9 e 10.", tab: svgLick2(), checks:["As duas notas soam simultaneamente e limpas","Movimento suave entre os double stops","Experimentou sobre backing track"] },
+              { title:"Lick 3 — frase descendente estilo SRV", desc:"Frase que desce do agudo para o grave. Começa na corda 1 casa 12 e vai até a corda 4. Clássico do blues de Texas.", tab: svgLick3(), checks:["Frase executada de forma fluida","Acentuação no tempo 1 de cada compasso","Tentou repetir o lick começando mais rápido"] }
+          ]},
+          { type:"app", label:"Aplicação dos licks", icon:"🎵", time:"8 min", exercises:[
+              { title:"Encaixar os licks num contexto musical", desc:"Backing track blues em Am. Use cada um dos 3 licks pelo menos 1 vez, mas de forma musical — não como exercício.", checks:["Lick 1 encaixado","Lick 2 encaixado","Lick 3 encaixado"] }
+          ]}
+      ]},
+      { day:"Sex", label:"Revisão + jam livre", duration:45, blocks:[
+          { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+              { title:"Sequência livre de aquecimento", desc:"Improvise o aquecimento. Comece lento, aqueça os dedos, aumente o ritmo gradualmente. Não pense em exercício — pense em música.", checks:["Dedos aquecidos","Sem tensão em nenhuma parte do braço"] }
+          ]},
+          { type:"scale", label:"Revisão semanal", icon:"🗺️", time:"15 min", exercises:[
+              { title:"5 formas CAGED em sequência", desc:"Toque as 5 formas de A, subindo pelo braço, sem parar. Metrônomo em 80bpm. Se travar em alguma, anote.", checks:["Todas as 5 formas em sequência","Sem pausa entre formas","Raiz identificada em cada forma"] },
+              { title:"3 posições da pentatônica de memória", desc:"Sem olhar para o diagrama: posições 1, 2 e 3 em Am. Conecte-as em um solo contínuo.", checks:["Posição 1 de memória","Posição 2 de memória","Posição 3 de memória"] }
+          ]},
+          { type:"app", label:"Jam livre — 15 minutos sem parar", icon:"🎵", time:"15 min", exercises:[
+              { title:"Solo contínuo sobre backing blues em Am", desc:"Não pare. Não pense 'que escala usar'. Toque. Se errar, continue. O objetivo é musicalidade, não perfeição técnica.", checks:["Jam de 15 min completo","Usou pelo menos 3 posições do braço","Usou double stops ao menos 1 vez","Usou vibrato em notas longas"] }
+          ]},
+          { type:"theory", label:"Gravação & reflexão", icon:"📖", time:"7 min", exercises:[
+              { title:"Gravar 1 minuto de solo", desc:"Grave (celular serve) e ouça. Anote 1 coisa boa e 1 coisa a melhorar. Não seja cruel — seja específico.", note:true, checks:["Solo gravado","Ouviu a gravação","Anotou feedback honesto"] }
+          ]}
+      ]}
+    ]
+  },
+  { week:2, phase:0, title:"Escala maior diatônica — saindo da pentatônica", goal:"Adicionar as 2 notas que transformam pentatônica em maior diatônica e abrir novas possibilidades melódicas",
+    days:[
+      { day:"Seg", label:"Escala maior — posições 1 e 2", duration:45, blocks:[
+          { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+              { title:"Cromático + troca de posição", desc:"Cromático na posição 5 por 2 min, depois suba para posição 7 sem parar. Exercita o shift.", checks:["Shift limpo sem pausa","Tempo constante"] }
+          ]},
+          { type:"scale", label:"Escala maior em A — 2 posições", icon:"🗺️", time:"22 min", exercises:[
+              { title:"Posição 1 da escala maior em A", desc:"Começa na corda 6, casa 5. São as mesmas notas da escala maior, mas agora você tem 7 notas, não 5. Identifique as 2 notas extras comparadas à pentatônica.", tab: svgMajor1(), checks:["Posição 1 de A maior tocada limpa","Identificou as 2 notas extras (2ª e 6ª)","Escala tocada em terças: 1-3, 2-4, 3-5"] },
+              { title:"Posição 2 da escala maior em A", desc:"Começa na corda 6, casa 7. Deslize suavemente da posição 1 para a 2 no meio de um solo.", tab: svgMajor2(), checks:["Posição 2 aprendida","Conexão posição 1→2 executada","Tentou melodia de 'Something Like Olivia' (Mayer) — muito diatônica"] }
+          ]},
+          { type:"app", label:"Aplicação", icon:"🎵", time:"10 min", exercises:[
+              { title:"Solo misturando maior e pentatônica menor", desc:"Este é o segredo do blues/rock: maior e pentatônica menor no mesmo solo. Tente.", checks:["Misturou as duas escalas","Resultado soou musical"] }
+          ]},
+          { type:"theory", label:"Reflexão", icon:"📖", time:"5 min", exercises:[
+              { title:"Qual é a sensação das notas extras?", note:true, desc:"Anote: as 2ª e 6ª notas da escala maior dão um sabor 'mais luminoso'. Em que momento isso soa bem?", checks:["Observação registrada"] }
+          ]}
+      ]},
+      { day:"Ter", label:"Modo Dórico — sabor blues-rock", duration:45, blocks:[
+          { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+              { title:"Legato: hammer e pull-off em escala", desc:"Toque a pentatônica usando só hammer-ons subindo e pull-offs descendo. Sem plectar após a primeira nota de cada corda.", checks:["Hammer-ons audíveis e afinados","Pull-offs articulados","Tempo constante"] }
+          ]},
+          { type:"scale", label:"Modo Dórico", icon:"🗺️", time:"22 min", exercises:[
+              { title:"O que é o Dórico e por que importa", desc:"Dórico = menor com 6ª maior. Soa como Am mas tem um 'brilho' a mais. É o modo de 'Oye Como Va', de quase tudo do Santana, e de várias coisas do Mayer. Compare: Am pentatônica → Am natural → A Dórico.", tab: svgDorian(), checks:["Dórico em A memorizado (casa 5)","Identificou a nota característica (a 6ª maior — F#)","Tocou o modo em duas posições do braço"] },
+              { title:"Frases melódicas em Dórico", desc:"Use o Dórico para criar frases que 'suspiram'. A 6ª maior (F# em Am Dórico) resolve lindamente nas notas do acorde.", checks:["Criou 2 frases originais em Dórico","Destacou a 6ª maior em pelo menos uma frase"] }
+          ]},
+          { type:"app", label:"Dórico sobre backing track", icon:"🎵", time:"10 min", exercises:[
+              { title:"Improvise em Am Dórico por 10 min", desc:"Backing track Am. Regra: use a 6ª maior pelo menos 3 vezes de forma intencional.", checks:["Usou 6ª maior intencionalmente","Soou musical, não só técnico"] }
+          ]},
+          { type:"theory", label:"Reflexão", icon:"📖", time:"5 min", exercises:[
+              { title:"Comparação: pentatônica vs. Dórico", note:true, desc:"Em que contextos o Dórico soa melhor? Em que contextos a pentatônica pura soa melhor?", checks:["Análise registrada"] }
+          ]}
+      ]},
+      { day:"Qua", label:"Modo Mixolídio — rock e dominante", duration:45, blocks:[
+          { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+              { title:"Aquecimento com sliding", desc:"Toque uma nota, slide de 2 casas acima para baixo, toque. Percorra todas as cordas. Desenvolve fluência horizontal.", checks:["Slides afinados","Movimento limpo"] }
+          ]},
+          { type:"scale", label:"Modo Mixolídio", icon:"🗺️", time:"22 min", exercises:[
+              { title:"A Mixolídio — o modo do rock e blues", desc:"Mixolídio = maior com 7ª menor. Soa 'rock' e 'dominante'. É o modo do riff de 'Sweet Home Chicago', de vários riffs do Guns. Em A: adicione o G natural à escala de A maior.", tab: svgMixo(), checks:["A Mixolídio tocado em 2 posições","Identificou a 7ª menor (G em A Mixolídio)","Comparou com A maior — só 1 nota de diferença"] },
+              { title:"Frases Mixolídias clássicas", desc:"O 'walk down' Mixolídio: deça da tônica pela escala e resolva na 5ª. É o sabor do blues americano.", checks:["Walk down executado","Frase melódica criada usando Mixolídio"] }
+          ]},
+          { type:"app", label:"Mixolídio no 12-bar blues", icon:"🎵", time:"10 min", exercises:[
+              { title:"12-bar blues em A — use Mixolídio sobre o I7", desc:"No acorde A7 use A Mixolídio. No D7 use D Mixolídio (troque de posição). No E7 use E Mixolídio.", checks:["Trocou de modo para cada acorde","Manteve fluência durante as mudanças"] }
+          ]},
+          { type:"theory", label:"Reflexão", icon:"📖", time:"5 min", exercises:[
+              { title:"Mapeando os 3 modos que você sabe", note:true, desc:"Você agora tem: pentatônica menor, Dórico e Mixolídio. Anote: quando usar cada um?", checks:["Guia pessoal criado"] }
+          ]}
+      ]},
+      { day:"Qui", label:"Chord tones — harmonizando o solo", duration:45, blocks:[
+          { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+              { title:"Trêmulo de velocidade crescente", desc:"Note única na 2ª corda. Alterne palheta para baixo e para cima começando em 80bpm, suba 10bpm a cada 30s até 130bpm.", checks:["Chegou a 120bpm limpo","Alternância down/up consistente"] }
+          ]},
+          { type:"lick", label:"Chord tones — notas do acorde no solo", icon:"🎸", time:"25 min", exercises:[
+              { title:"O que são chord tones e por que mudam tudo", desc:"Chord tones = raiz, 3ª, 5ª e 7ª do acorde. Quando seu solo pousa em chord tones, parece que você 'sabe' o que está fazendo mesmo que esteja improvisando.", tab: svgChordTones(), checks:["Identificou raiz, 3ª e 5ª do acorde Am","Tocou um solo poousando intencionalmente na 3ª minor (C)","Tocou um solo poousando intencionalmente na 5ª (E)"] },
+              { title:"Frase que segue a mudança de acorde", desc:"Progressão Am → G. Quando mudar para G, pouse na 3ª do G (Si). É simples e soa profissional.", checks:["Frase em Am → G executada","Nota de resolução correta no G","Soa musical, não mecânico"] }
+          ]},
+          { type:"app", label:"Aplicação em contexto", icon:"🎵", time:"7 min", exercises:[
+              { title:"Solo sobre progressão Am-G-C-D", desc:"Progressão clássica. Use chord tones como 'âncoras' — chegue neles intencionalmente, mesmo que o caminho seja livre.", checks:["Chegou em chord tones ao mudar de acorde","Manteve musicalidade"] }
+          ]}
+      ]},
+      { day:"Sex", label:"Revisão + gravação de referência", duration:45, blocks:[
+          { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+              { title:"Aquecimento musical — 8 minutos improvisando", desc:"Sem pensar em exercício. Toque livremente para aquecer. Escute o que você está tocando.", checks:["8 minutos completados"] }
+          ]},
+          { type:"scale", label:"Revisão — Dórico, Mixolídio, chord tones", icon:"🗺️", time:"15 min", exercises:[
+              { title:"Toque os 3 modos em sequência em A", desc:"Am pentatônica → Am Dórico → A Mixolídio. Perceba as diferenças de caráter sonoro.", checks:["Pentatônica ✓","Dórico ✓ (ouviu a 6ª maior)","Mixolídio ✓ (ouviu a 7ª menor)"] }
+          ]},
+          { type:"app", label:"Gravação de referência", icon:"🎵", time:"17 min", exercises:[
+              { title:"Gravar o melhor solo da semana", desc:"Backing track blues Am. 3 tentativas de 4 minutos cada. Fique com a melhor gravação. Esta gravação vai ser seu marcador de progresso.", checks:["3 tentativas gravadas","Escolheu a melhor","Arquivo salvo com data"] }
+          ]},
+          { type:"theory", label:"Análise da gravação", icon:"📖", time:"5 min", exercises:[
+              { title:"O que você ouve na gravação?", note:true, desc:"O que está bom? O que ainda soa 'mecânico'? Que técnica você evitou sem perceber?", checks:["Análise honesta feita"] }
+          ]}
+      ]}
+    ]
+  },
+  { week:3, phase:0, title:"Solos horizontais — percorrendo o braço todo", goal:"Eliminar o travamento em posição fixa e soltar o movimento pelo braço",
+    days:[
+      { day:"Seg", label:"Shift de posição — a arte da transição", duration:45, blocks:[
+          { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+              { title:"Pentatônica em todas as 5 posições sequencialmente", desc:"Sem parar. 80bpm. Posição 1 → 2 → 3 → 4 → 5 → volta. É um aquecimento e revisão.", checks:["Fluiu sem pausa","Tempo constante","Não precisou olhar para as posições"] }
+          ]},
+          { type:"scale", label:"Técnica de shift de posição", icon:"🗺️", time:"22 min", exercises:[
+              { title:"Nota pivô — como mudar de posição sem soar errado", desc:"A nota pivô é uma nota compartilhada entre duas posições. Você a toca com um dedo, e o mesmo dedo se torna o ponto de partida da nova posição. Sem salto, sem pausa.", tab: svgShift(), checks:["Nota pivô identificada entre posições 1 e 2","Shift executado de forma imperceptível","Tentou shift em velocidade progressiva: 80 → 100 → 120bpm"] },
+              { title:"Corredor — da casa 5 à casa 17", desc:"Crie uma frase que parte da corda 6 casa 5 e suba pelo braço até a corda 1 casa 17. Use shifts. O objetivo é soar como um solo contínuo, não como uma escala.", checks:["Frase vai da posição grave até agudo","Pelo menos 2 shifts visíveis na frase","Soa musical"] }
+          ]},
+          { type:"app", label:"Solo horizontal", icon:"🎵", time:"10 min", exercises:[
+              { title:"Backing track: só tocar acima da casa 12", desc:"Regra: durante o solo, toda nota deve estar acima da casa 12. Isso te força a explorar o registro agudo.", checks:["Ficou acima da casa 12","Encontrou novas frases inesperadas"] }
+          ]},
+          { type:"theory", label:"Reflexão", icon:"📖", time:"5 min", exercises:[
+              { title:"Região do braço mais confortável vs. mais difícil", note:true, checks:["Análise feita"] }
+          ]}
+      ]},
+      { day:"Ter", label:"Phrasing — a arte de dizer algo", duration:45, blocks:[
+          { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+              { title:"Aquecimento com bends sequenciais", desc:"Na posição 1 em Am: bend na 3ª corda → bend na 2ª corda → bend na 1ª corda. Cada bend afinado, com vibrato no topo.", checks:["3 bends afinados","Vibrato natural em cada um"] }
+          ]},
+          { type:"lick", label:"Phrasing musical — frases que respiram", icon:"🎸", time:"25 min", exercises:[
+              { title:"A pausa é uma nota", desc:"Toque uma frase de 2 compassos. Pare. Silêncio de 1 compasso. Continue. O silêncio cria antecipação. BB King construiu uma carreira com isso.", tab: svgPhrasing(), checks:["Usou silêncio intencionalmente","Frase soou 'completa' mesmo sendo curta","Evitou encher todos os espaços com notas"] },
+              { title:"Call & response — pergunta e resposta", desc:"Frase 'pergunta' (termina em nota instável, sem resolução) → silêncio de 2 tempos → frase 'resposta' (resolve na tônica). É o coração do blues.", checks:["Frase 'pergunta' criada (termina na 7ª ou 2ª)","Frase 'resposta' resolve na tônica","O conjunto soa como um diálogo musical"] }
+          ]},
+          { type:"app", label:"Aplicação", icon:"🎵", time:"7 min", exercises:[
+              { title:"Solo só com call & response por 7 minutos", desc:"Cada ideia é um par: pergunta → resposta. Nenhuma frase fica sem resolução.", checks:["Manteve estrutura de call & response","Soou conversacional"] }
+          ]}
+      ]},
+      { day:"Qua", label:"Dinâmica — volume e toque como expressão", duration:45, blocks:[
+          { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+              { title:"Cromático com variação de dinâmica", desc:"Toque o exercício cromático 3 vezes: 1ª vez fortíssimo, 2ª vez meio-forte, 3ª vez pianíssimo. Mesmo tempo, só muda a força.", checks:["Diferença de dinâmica audível","Notas limpas em todos os volumes"] }
+          ]},
+          { type:"lick", label:"Dinâmica aplicada", icon:"🎸", time:"22 min", exercises:[
+              { title:"Crescendo numa frase", desc:"Começa suave (perto do captador do braço, toque leve) e vai aumentando a intensidade até o pico. Como uma onda.", checks:["Crescendo audível e gradual","Pico na nota mais alta ou mais tensa da frase","Soou expressivo"] },
+              { title:"Técnica de Mayer: suave nos graves, intenso nos agudos", desc:"Mayer costuma tocar suave nas notas baixas e intensificar ao subir para os agudos. Isso cria drama natural.", checks:["Diferença de dinâmica entre grave e agudo","Técnica reproduzida numa frase musical"] }
+          ]},
+          { type:"app", label:"Backing track com foco em dinâmica", icon:"🎵", time:"10 min", exercises:[
+              { title:"Solo onde a intensidade constrói e cai 3 vezes", desc:"Crie 3 'ondas' de intensidade no seu solo. Calmo → intenso → calmo → intenso → calmo → clímax.", checks:["3 ondas de dinâmica identificáveis na gravação","Solo gravado","Não ficou no mesmo volume o tempo todo"] }
+          ]},
+          { type:"theory", label:"Ouvindo referências", icon:"📖", time:"5 min", exercises:[
+              { title:"Ouça 'Neon' ou 'Gravity' e anote as dinâmicas", note:true, desc:"Em que momento Mayer aumenta a intensidade? Em que momento recua? O que você pode copiar disso?", checks:["Análise feita"] }
+          ]}
+      ]},
+      { day:"Qui", label:"Licks estilo Mateus Asato", duration:45, blocks:[
+          { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+              { title:"Legato intensivo", desc:"Pentatônica completa só com hammer-ons e pull-offs. Sem plectar nenhuma nota após a primeira de cada corda. Isso é o core do estilo Asato.", checks:["Todas as notas audíveis sem plectar","Velocidade chegou a 100bpm"] }
+          ]},
+          { type:"lick", label:"Vocabulário Mateus Asato", icon:"🎸", time:"27 min", exercises:[
+              { title:"Lick Asato 1 — legato fluido na posição 1", desc:"Frases longas de legato que parecem 'líquidas'. Asato raramente ataca cada nota — ele usa hammer, pull e slides para criar fluidez.", tab: svgAsato1(), checks:["Lick executado com legato predominante","Fluiu sem 'pausas' entre notas","Conseguiu manter o fluxo por 4 compassos"] },
+              { title:"Lick Asato 2 — melodia rítmica com groove", desc:"Asato pensa ritmicamente mesmo nos solos. Este lick tem uma célula rítmica que se repete com variações melódicas.", tab: svgAsato2(), checks:["Célula rítmica identificada","Lick executado no tempo","Tentou variar a célula melódica mantendo o ritmo"] }
+          ]},
+          { type:"app", label:"Integração", icon:"🎵", time:"5 min", exercises:[
+              { title:"Misture o vocabulário Asato com o que você já sabe", desc:"Um lick Asato + um lick blues-rock + silence. Veja como os estilos convivem.", checks:["Dois estilos usados no mesmo solo","Soou coerente"] }
+          ]}
+      ]},
+      { day:"Sex", label:"Revisão semana 3 + mini-performance", duration:45, blocks:[
+          { type:"warm", label:"Aquecimento", icon:"🤝", time:"7 min", exercises:[
+              { title:"Aquecimento livre", desc:"10 minutos de improviso tranquilo para aquecer.", checks:["Dedos aquecidos"] }
+          ]},
+          { type:"scale", label:"Revisão técnica", icon:"🗺️", time:"10 min", exercises:[
+              { title:"Shift horizontal pelo braço inteiro", desc:"De uma ponta à outra do braço, em Am. Use todas as técnicas da semana: shifts, legato, dinâmica.", checks:["Percorreu o braço sem travar","Usou pelo menos 3 técnicas da semana"] }
+          ]},
+          { type:"app", label:"Mini-performance de 3 minutos", icon:"🎵", time:"20 min", exercises:[
+              { title:"Gravar uma performance completa", desc:"Backing track blues Am. 3 minutos de solo contínuo. Pense nisso como uma apresentação. Mostre tudo que aprendeu nas 3 semanas.", checks:["Usou CAGED (pelo menos 3 formas)","Usou mais de 1 modo","Usou phrasing com silêncio","Usou dinâmica variada","Usou pelo menos 1 lick estilo Asato ou Mayer","Percorreu pelo menos 3 posições do braço"] }
+          ]},
+          { type:"theory", label:"Análise e planejamento", icon:"📖", time:"8 min", exercises:[
+              { title:"O que falta? O que melhorou?", note:true, desc:"Compare com a gravação da semana 2. O que mudou? O que ainda está mecânico?", checks:["Comparação feita","Pontos de melhora anotados"] }
+          ]}
+      ]}
+    ]
+  },
+];
+
+// Weeks 4-20 abbreviated (estrutura gerada dinamicamente)
+for(let w=4; w<=20; w++){
+  const phase = w<=5?0:w<=10?1:w<=15?2:3;
+  const phaseNames = ["Fundação","Braço inteiro","Expressão & estilo","Síntese & domínio"];
+  const titles = {
+    4:"Pentatônica maior + mistura maior/menor",5:"Integração e jam livre",
+    6:"Arpejos CAGED — triades pelo braço",7:"Dórico profundo — frases modais completas",
+    8:"Mixolídio sobre mudanças de acorde",9:"Solos sobre progressões complexas",10:"Performance: gravação de referência fase 2",
+    11:"Double stops — quartas, terças e sextas",12:"Técnica fingerstyle estilo Mayer",
+    13:"Pentatônica maior + blue note",14:"Fraseado sobre chord changes — I-IV-V-I",15:"Performance: consolidação fase 3",
+    16:"Escalas em sequências — fusão técnica",17:"Timing e groove — behind the beat",
+    18:"Projeto: aprendendo um solo difícil",19:"Improvisação sem rede de segurança",20:"Performance final e planejamento futuro"
+  };
+  PLAN.push({week:w,phase,title:titles[w]||`Semana ${w}`,goal:"",days:[
+    {day:"Seg",label:"Foco técnico + aplicação",duration:45,blocks:[
+      {type:"warm",label:"Aquecimento",icon:"🤝",time:"8 min",exercises:[{title:"Aquecimento padrão",desc:"Cromático + legato + bends. 8 minutos.",checks:["Aquecimento completo"]}]},
+      {type:"scale",label:"Conteúdo principal",icon:"🗺️",time:"22 min",exercises:[{title:`Semana ${w} — ${titles[w]}`,desc:`Dedique esta sessão ao tema da semana: ${titles[w]}. Pesquise 1 lick específico, aprenda, analise, toque.`,checks:["Conteúdo estudado","Lick ou conceito praticado","Aplicação musical feita"]}]},
+      {type:"app",label:"Jam livre",icon:"🎵",time:"15 min",exercises:[{title:"Backing track",desc:"Aplique o conteúdo do dia numa jam livre.",checks:["Jam completada","Usou o conteúdo do dia"]}]}
+    ]},
+    {day:"Ter",label:"Licks e vocabulário",duration:45,blocks:[
+      {type:"warm",label:"Aquecimento",icon:"🤝",time:"8 min",exercises:[{title:"Aquecimento livre",desc:"8 minutos livres.",checks:["Completado"]}]},
+      {type:"lick",label:"Novo vocabulário",icon:"🎸",time:"25 min",exercises:[{title:"2 novos licks",desc:"Aprenda 2 licks no estilo da fase atual. Anote a fonte (YouTube, tabs, etc.).",checks:["Lick 1 aprendido","Lick 2 aprendido","Aplicados musicalmente"]}]},
+      {type:"app",label:"Aplicação",icon:"🎵",time:"12 min",exercises:[{title:"Jam com foco nos licks",desc:"Integre os novos licks ao vocabulário existente.",checks:["Licks integrados"]}]}
+    ]},
+    {day:"Qua",label:"Teoria + aplicação harmônica",duration:45,blocks:[
+      {type:"warm",label:"Aquecimento",icon:"🤝",time:"8 min",exercises:[{title:"Aquecimento técnico",desc:"Escolha um exercício técnico que precisa de trabalho.",checks:["Completado"]}]},
+      {type:"theory",label:"Teoria do dia",icon:"📖",time:"20 min",exercises:[{title:"Estudo harmônico",desc:"Estude a harmonia relacionada ao tema da semana. Qual acorde, que modo, qual progressão?",note:true,checks:["Teoria estudada","Aplicada no braço"]}]},
+      {type:"app",label:"Jam harmônica",icon:"🎵",time:"17 min",exercises:[{title:"Solo sobre progressão com consciência harmônica",desc:"Backing track com progressão de acordes. Pense em cada mudança de acorde.",checks:["Seguiu as mudanças de acorde"]}]}
+    ]},
+    {day:"Qui",label:"Referências + análise",duration:45,blocks:[
+      {type:"warm",label:"Aquecimento",icon:"🤝",time:"8 min",exercises:[{title:"Aquecimento padrão",checks:["Completado"]}]},
+      {type:"lick",label:"Decifrar por ouvido",icon:"🎸",time:"25 min",exercises:[{title:"Aprender 1 lick por ouvido",desc:"Escolha um lick de Mayer, Asato, SRV ou GNR e tente decifrar por ouvido sem tab. Esta é a habilidade mais importante.",checks:["Tentou decifrar por ouvido","Conseguiu reproduzir (mesmo que parcialmente)","Analisou as técnicas usadas"]}]},
+      {type:"app",label:"Aplicação",icon:"🎵",time:"12 min",exercises:[{title:"Integrar o lick decifrado",checks:["Integrado"]}]}
+    ]},
+    {day:"Sex",label:"Revisão semanal + gravação",duration:45,blocks:[
+      {type:"warm",label:"Aquecimento",icon:"🤝",time:"7 min",exercises:[{title:"Aquecimento livre",checks:["Completado"]}]},
+      {type:"scale",label:"Revisão",icon:"🗺️",time:"10 min",exercises:[{title:"Revisar pontos fracos da semana",desc:"O que ficou preso? Dedique esses 10 minutos exatamente nisso.",checks:["Revisão focada feita"]}]},
+      {type:"app",label:"Gravação de performance",icon:"🎵",time:"20 min",exercises:[{title:"Gravar performance semanal",desc:"Backing track. 3 minutos. Gravar. Ouvir. Anotar.",checks:["Gravação feita","Análise feita"]}]},
+      {type:"theory",label:"Planejamento",icon:"📖",time:"8 min",exercises:[{title:"Foco da próxima semana",note:true,checks:["Planejamento feito"]}]}
+    ]}
+  ]});
+}
+
+// ─── SVG TABS ──────────────────────────────────────────────────────────────
+
+function makeSVGTab(title, strings, notes, width=520){
+  // strings: array of 6 strings (e to E), notes: array of {string, fret, label}
+  const h = 120; const strGap = 14; const startY = 24; const startX = 60;
+  const colW = (width - startX - 20) / (notes.length > 0 ? Math.max(...notes.map(n=>n.col||0))+2 : 4);
+  let svg = `<svg width="${width}" height="${h}" xmlns="http://www.w3.org/2000/svg" style="display:block;max-width:100%">`;
+  svg += `<style>.t{fill:#a09a90;font-family:'Space Mono',monospace;font-size:10px}.n{fill:#c8a96e;font-family:'Space Mono',monospace;font-size:11px;font-weight:700}.sl{fill:none;stroke:#3a3a44;stroke-width:1}.hl{fill:none;stroke:#c8a96e;stroke-width:0.5;stroke-dasharray:3,3}</style>`;
+  // String labels
+  const labels = ['e','B','G','D','A','E'];
+  for(let i=0;i<6;i++){
+    const y = startY + i*strGap;
+    svg += `<text x="12" y="${y+4}" class="t">${labels[i]}</text>`;
+    svg += `<text x="22" y="${y+4}" class="t">|</text>`;
+    svg += `<line x1="${startX}" y1="${y}" x2="${width-10}" y2="${y}" class="sl"/>`;
+  }
+  // Notes
+  notes.forEach(n=>{
+    const x = startX + (n.col||0)*colW + colW/2;
+    const y = startY + (5-n.string)*strGap;
+    svg += `<circle cx="${x}" cy="${y}" r="8" fill="#c8a96e" opacity="0.15"/>`;
+    svg += `<text x="${x}" y="${y+4}" class="n" text-anchor="middle">${n.fret}</text>`;
+    if(n.technique){svg += `<text x="${x}" y="${y-12}" class="t" text-anchor="middle">${n.technique}</text>`;}
+  });
+  // Vertical bar lines at cols
+  const maxCol = notes.length > 0 ? Math.max(...notes.map(n=>n.col||0)) : 0;
+  for(let c=0;c<=maxCol+1;c++){
+    const x = startX + c*colW;
+    if(c>0) svg += `<line x1="${x}" y1="${startY-8}" x2="${x}" y2="${startY+5*strGap+8}" stroke="#2e2e36" stroke-width="1"/>`;
+  }
+  svg += `</svg>`;
+  return svg;
+}
+
+function svgCAGED_E(){
+  return makeSVGTab("Forma E do CAGED em A",[],[
+    {string:5,fret:'5',col:0,technique:'R'},{string:4,fret:'7',col:0},{string:3,fret:'7',col:0},
+    {string:2,fret:'6',col:1},{string:1,fret:'5',col:1},{string:0,fret:'5',col:1},
+    {string:5,fret:'5',col:2},{string:4,fret:'7',col:2}
+  ]);
+}
+function svgCAGED_A(){
+  return makeSVGTab("Forma A do CAGED em A",[],[
+    {string:4,fret:'12',col:0,technique:'R'},{string:3,fret:'14',col:0},{string:2,fret:'14',col:0},
+    {string:1,fret:'14',col:1},{string:0,fret:'12',col:1}
+  ]);
+}
+function svgCAGED_G(){
+  return makeSVGTab("Forma G do CAGED em A",[],[
+    {string:5,fret:'5',col:0,technique:'R'},{string:4,fret:'7',col:0},{string:3,fret:'7',col:0},
+    {string:2,fret:'8',col:0},{string:1,fret:'8',col:0},{string:0,fret:'7',col:0}
+  ]);
+}
+function svgCAGED_D(){
+  return makeSVGTab("Forma D do CAGED em A",[],[
+    {string:3,fret:'14',col:0,technique:'R'},{string:2,fret:'14',col:0},{string:1,fret:'15',col:0},
+    {string:0,fret:'14',col:0}
+  ]);
+}
+function svgPenta12(){
+  return makeSVGTab("Pentatônica Am — Posições 1 e 2",[],[
+    {string:5,fret:'5',col:0},{string:5,fret:'8',col:0},
+    {string:4,fret:'5',col:0},{string:4,fret:'7',col:0},
+    {string:3,fret:'5',col:0},{string:3,fret:'7',col:0},
+    {string:2,fret:'5',col:0},{string:2,fret:'8',col:0},
+    {string:1,fret:'5',col:0},{string:1,fret:'8',col:0},
+    {string:0,fret:'5',col:1},{string:0,fret:'8',col:1},
+    {string:5,fret:'8',col:1},{string:5,fret:'10',col:1},
+    {string:4,fret:'7',col:1},{string:4,fret:'10',col:1},
+    {string:3,fret:'7',col:1},{string:3,fret:'9',col:1},
+  ]);
+}
+function svgPenta345(){
+  return makeSVGTab("Pentatônica Am — Posições 3, 4 e 5",[],[
+    {string:5,fret:'10',col:0,technique:'P3'},{string:5,fret:'12',col:0},
+    {string:4,fret:'10',col:0},{string:4,fret:'12',col:0},
+    {string:3,fret:'9',col:0},{string:3,fret:'12',col:0},
+    {string:5,fret:'12',col:1,technique:'P4'},{string:5,fret:'15',col:1},
+    {string:4,fret:'12',col:1},{string:4,fret:'14',col:1},
+    {string:3,fret:'12',col:1},{string:3,fret:'14',col:1},
+    {string:5,fret:'15',col:2,technique:'P5'},{string:5,fret:'17',col:2},
+    {string:4,fret:'14',col:2},{string:4,fret:'17',col:2},
+  ]);
+}
+function svgMajor1(){
+  return makeSVGTab("A Maior — Posição 1 (casa 5)",[],[
+    {string:5,fret:'5',col:0,technique:'R'},{string:5,fret:'7',col:0},
+    {string:4,fret:'4',col:0},{string:4,fret:'6',col:0},{string:4,fret:'7',col:0},
+    {string:3,fret:'4',col:0},{string:3,fret:'6',col:0},
+    {string:2,fret:'4',col:1},{string:2,fret:'6',col:1},
+    {string:1,fret:'5',col:1},{string:1,fret:'7',col:1},
+    {string:0,fret:'5',col:1},{string:0,fret:'7',col:1},
+  ]);
+}
+function svgMajor2(){
+  return makeSVGTab("A Maior — Posição 2 (casa 7)",[],[
+    {string:5,fret:'7',col:0},{string:5,fret:'9',col:0},
+    {string:4,fret:'7',col:0},{string:4,fret:'9',col:0},
+    {string:3,fret:'6',col:0},{string:3,fret:'9',col:0},
+    {string:2,fret:'6',col:1},{string:2,fret:'9',col:1},
+    {string:1,fret:'7',col:1},{string:1,fret:'9',col:1},
+    {string:0,fret:'7',col:1},{string:0,fret:'9',col:1},
+  ]);
+}
+function svgDorian(){
+  return makeSVGTab("A Dórico — nota característica F# marcada",[],[
+    {string:5,fret:'5',col:0,technique:'R'},{string:5,fret:'7',col:0},
+    {string:4,fret:'5',col:0},{string:4,fret:'7',col:0},
+    {string:3,fret:'5',col:0},{string:3,fret:'6',col:0,technique:'6ª!'},
+    {string:2,fret:'5',col:0},{string:2,fret:'7',col:0},
+    {string:1,fret:'5',col:1},{string:1,fret:'7',col:1},
+    {string:0,fret:'5',col:1},{string:0,fret:'7',col:1},
+  ]);
+}
+function svgMixo(){
+  return makeSVGTab("A Mixolídio — 7ª menor (G) marcada",[],[
+    {string:5,fret:'5',col:0,technique:'R'},{string:5,fret:'7',col:0},
+    {string:4,fret:'4',col:0},{string:4,fret:'7',col:0},
+    {string:3,fret:'4',col:0},{string:3,fret:'6',col:0},
+    {string:2,fret:'5',col:0},{string:2,fret:'7',col:0},
+    {string:1,fret:'5',col:1},{string:1,fret:'7',col:1},
+    {string:0,fret:'3',col:1,technique:'b7!'},{string:0,fret:'5',col:1},
+  ]);
+}
+function svgLick1(){
+  return makeSVGTab("Lick 1 — Hammer/Pull + Bend",[],[
+    {string:1,fret:'5',col:0,technique:'h'},{string:1,fret:'7',col:0},{string:1,fret:'5',col:0},
+    {string:2,fret:'5',col:1,technique:'h'},{string:2,fret:'7',col:1},
+    {string:1,fret:'8',col:2,technique:'b'},{string:1,fret:'8',col:2},
+  ]);
+}
+function svgLick2(){
+  return makeSVGTab("Lick 2 — Double Stops em Quartas",[],[
+    {string:2,fret:'7',col:0},{string:1,fret:'8',col:0},
+    {string:2,fret:'8',col:1},{string:1,fret:'9',col:1},
+    {string:2,fret:'9',col:2},{string:1,fret:'10',col:2},
+    {string:2,fret:'8',col:3},{string:1,fret:'9',col:3},
+  ]);
+}
+function svgLick3(){
+  return makeSVGTab("Lick 3 — Frase Descendente SRV",[],[
+    {string:0,fret:'12',col:0},{string:0,fret:'10',col:0},
+    {string:1,fret:'10',col:1},{string:1,fret:'8',col:1},
+    {string:2,fret:'9',col:2},{string:2,fret:'7',col:2},
+    {string:3,fret:'7',col:3},{string:3,fret:'5',col:3},
+  ]);
+}
+function svgChordTones(){
+  return makeSVGTab("Chord tones de Am — R, b3, 5, b7",[],[
+    {string:5,fret:'5',col:0,technique:'R(A)'},{string:4,fret:'7',col:0,technique:'b3(C)'},
+    {string:3,fret:'7',col:0,technique:'5(E)'},{string:2,fret:'8',col:0,technique:'b7(G)'},
+    {string:1,fret:'8',col:1,technique:'R'},{string:0,fret:'5',col:1,technique:'b3'},
+  ]);
+}
+function svgPhrasing(){
+  return makeSVGTab("Phrasing — silêncio como estrutura",[],[
+    {string:1,fret:'8',col:0,technique:'b'},{string:1,fret:'5',col:0},
+    {string:2,fret:'7',col:0},{string:2,fret:'5',col:0},
+    // silêncio: col 1 vazio
+    {string:1,fret:'10',col:2,technique:'resp'},{string:1,fret:'8',col:2},
+    {string:0,fret:'8',col:2},{string:0,fret:'5',col:3},
+  ]);
+}
+function svgShift(){
+  return makeSVGTab("Shift de posição — nota pivô",[],[
+    {string:2,fret:'5',col:0},{string:2,fret:'7',col:0,technique:'pivô'},
+    {string:1,fret:'7',col:1,technique:'→P2'},{string:1,fret:'8',col:1},
+    {string:0,fret:'7',col:1},{string:0,fret:'10',col:2},
+  ]);
+}
+function svgAsato1(){
+  return makeSVGTab("Asato — Legato fluido",[],[
+    {string:2,fret:'5',col:0,technique:'h'},{string:2,fret:'7',col:0},{string:2,fret:'8',col:0},
+    {string:1,fret:'5',col:1,technique:'h'},{string:1,fret:'8',col:1},
+    {string:0,fret:'5',col:2,technique:'h'},{string:0,fret:'7',col:2},{string:0,fret:'8',col:2},
+    {string:1,fret:'8',col:3,technique:'p'},{string:1,fret:'5',col:3},
+  ]);
+}
+function svgAsato2(){
+  return makeSVGTab("Asato — Melodia rítmica",[],[
+    {string:1,fret:'8',col:0,technique:'↑'},{string:0,fret:'8',col:0},
+    {string:1,fret:'8',col:1,technique:'↑'},{string:1,fret:'5',col:1,technique:'p'},
+    {string:2,fret:'7',col:2,technique:'↑'},{string:1,fret:'8',col:2},
+    {string:0,fret:'8',col:3,technique:'b'},{string:0,fret:'8',col:3},
+  ]);
+}
+
+// ─── SUPABASE CONFIG ────────────────────────────────────────────────────────
+
+const SUPABASE_URL  = 'https://mjhlnxunrcmglnymvilx.supabase.co';
+const SUPABASE_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qaGxueHVucmNtZ2xueW12aWx4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxOTIzNTYsImV4cCI6MjA5Mzc2ODM1Nn0.Cip-ziPmkQDYrPDhmBhJwbh6yPPANK2GGfa3zSzpws0';
+const SUPABASE_USER = 'viictorhudson';
+
+let saveTimer = null;
+let lastSaved = 0;
+
+async function syncToCloud(force = false) {
+  try {
+    await fetch(`${SUPABASE_URL}/rest/v1/guitar_lab_data?user_id=eq.${SUPABASE_USER}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({ state: state, updated_at: new Date().toISOString() })
+    });
+    lastSaved = Date.now();
+    updateSyncIndicator('saved');
+  } catch(e) {
+    updateSyncIndicator('error');
+  }
+}
+
+async function loadFromCloud() {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/guitar_lab_data?user_id=eq.${SUPABASE_USER}&select=state`, {
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+    });
+    const data = await res.json();
+    if (data && data[0] && data[0].state && Object.keys(data[0].state).length > 0) {
+      state = data[0].state;
+      localStorage.setItem('gl_state', JSON.stringify(state));
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+function updateSyncIndicator(status) {
+  const el = document.getElementById('sync-indicator');
+  if (!el) return;
+  const icons = { saving:'⟳', saved:'☁ salvo', error:'⚠ offline' };
+  const colors = { saving:'var(--text3)', saved:'var(--green)', error:'var(--accent)' };
+  el.textContent = icons[status] || '';
+  el.style.color = colors[status] || 'var(--text3)';
+}
+
+// ─── STATE ─────────────────────────────────────────────────────────────────
+
+let state = JSON.parse(localStorage.getItem('gl_state')||'{"checks":{},"notes":{},"done":{},"phase":0}');
+let curWeek = 1; let curDay = 0;
+
+function save(){
+  // salva local imediatamente
+  localStorage.setItem('gl_state', JSON.stringify(state));
+  // debounce para nuvem: aguarda 1.5s sem nova chamada
+  updateSyncIndicator('saving');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => syncToCloud(), 1500);
+}
+
+function totalChecks(){return Object.keys(state.checks).filter(k=>state.checks[k]).length;}
+function totalDone(){return Object.keys(state.done).filter(k=>state.done[k]).length;}
+function minutesDone(){return totalDone()*45;}
+
+function calcStreak(){
+  const keys = Object.keys(state.done).filter(k=>state.done[k]).sort();
+  if(!keys.length) return 0;
+  let streak=0,d=new Date();
+  d.setHours(0,0,0,0);
+  for(let i=0;i<60;i++){
+    const k=`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    if(state.done[k]) streak++;
+    else if(i>0) break;
+    d.setDate(d.getDate()-1);
+  }
+  return streak;
+}
+
+function updateStats(){
+  const streak=calcStreak();
+  document.getElementById('streak-num').textContent=streak;
+  document.getElementById('streak-bar').style.width=Math.min(streak/7*100,100)+'%';
+  document.getElementById('stat-days').textContent=totalDone();
+  document.getElementById('stat-weeks').textContent=Math.floor(totalDone()/5);
+  document.getElementById('stat-checks').textContent=totalChecks();
+  const m=minutesDone();
+  document.getElementById('stat-mins').textContent=m>=60?Math.floor(m/60)+'h'+(m%60?m%60+'m':''):m+'m';
+}
+
+// ─── RENDER ────────────────────────────────────────────────────────────────
+
+function setPhase(p){
+  state.phase=p; save();
+  document.querySelectorAll('.phase-btn').forEach(b=>b.classList.toggle('active',+b.dataset.p===p));
+  curWeek = p*5+1; renderWeekTabs(); renderDaySelector(); renderSession();
+}
+
+function renderWeekTabs(){
+  const container=document.getElementById('week-tabs');
+  const phase=state.phase||0;
+  const start=phase*5+1; const end=start+4;
+  let html='';
+  for(let w=start;w<=end;w++){
+    const data=PLAN.find(p=>p.week===w);
+    const done=data&&data.days.every(d=>state.done[`w${w}d${d.day}`]);
+    html+=`<button class="week-tab${w===curWeek?' active':''}${done?' done':''}" onclick="selectWeek(${w})">SEM ${w}</button>`;
+  }
+  container.innerHTML=html;
+}
+
+function selectWeek(w){
+  curWeek=w; curDay=0;
+  document.querySelectorAll('.week-tab').forEach((t,i)=>{
+    const wNum=(state.phase||0)*5+1+i;
+    t.classList.toggle('active',wNum===w);
+  });
+  renderDaySelector(); renderSession();
+  const data=PLAN.find(p=>p.week===w);
+  if(data){document.getElementById('main-title').textContent=`Semana ${w} — ${data.title}`;}
+}
+
+function renderDaySelector(){
+  const data=PLAN.find(p=>p.week===curWeek);
+  if(!data){document.getElementById('day-selector').innerHTML='';return;}
+  let html='';
+  DAY_ORDER.forEach((d,i)=>{
+    const dayData=data.days.find(x=>x.day===d);
+    if(!dayData){html+=`<button class="week-tab" style="opacity:0.3">${d}</button>`;return;}
+    const key=`w${curWeek}d${d}`;
+    const done=state.done[key];
+    html+=`<button class="week-tab${i===curDay?' active':''}${done?' done':''}" onclick="selectDay(${i})">${d}${done?' ✓':''}</button>`;
+  });
+  document.getElementById('day-selector').innerHTML=html;
+}
+
+function selectDay(i){
+  curDay=i;
+  document.querySelectorAll('#day-selector .week-tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  renderSession();
+}
+
+// Ordem dos dias: começa na quinta-feira
+const DAY_ORDER = ['Qui','Sex','Seg','Ter','Qua'];
+const DAY_LABELS = {Qui:'Qui',Sex:'Sex',Seg:'Seg',Ter:'Ter',Qua:'Qua'};
+
+function renderSession(){
+  const data=PLAN.find(p=>p.week===curWeek);
+  if(!data||!data.days[curDay]){
+    document.getElementById('session-content').innerHTML='<div class="empty"><div class="empty-icon">🎸</div>Selecione uma semana e um dia</div>';
+    return;
+  }
+  const day=data.days[curDay];
+  const dayKey=`w${curWeek}d${day.day}`;
+  const isDone=state.done[dayKey];
+
+  const totalEx=day.blocks.reduce((a,b)=>a+b.exercises.reduce((c,e)=>c+(e.checks||[]).length,0),0);
+  const doneEx=day.blocks.reduce((a,b)=>a+b.exercises.reduce((c,e)=>c+(e.checks||[]).filter((_,ci)=>state.checks[`${dayKey}_${b.label}_${e.title}_${ci}`]).length,0),0);
+  const pct=totalEx?Math.round(doneEx/totalEx*100):0;
+
+  document.getElementById('main-sub').textContent=`${data.title} · ${day.label}`;
+
+  let html=`
+    <div class="session-header">
+      <div>
+        <div class="session-title">${day.label}</div>
+        <div class="session-meta">
+          <span class="badge badge-accent">⏱ ${day.duration} min</span>
+          <span class="badge badge-gray">${doneEx}/${totalEx} exercícios</span>
+          ${isDone?'<span class="badge badge-green">✓ Dia concluído</span>':''}
+        </div>
+        <div class="progress-bar" style="width:240px;margin-top:10px;">
+          <div class="progress-fill" style="width:${pct}%;"></div>
+        </div>
+      </div>
+      <button class="complete-btn${isDone?' done':''}" onclick="markDone('${dayKey}')">
+        ${isDone?'✓ Concluído':'Marcar dia como feito'}
+      </button>
+    </div>
+    <div class="blocks">
+  `;
+
+  day.blocks.forEach((block,bi)=>{
+    const blockDoneEx=block.exercises.reduce((c,e)=>c+(e.checks||[]).filter((_,ci)=>state.checks[`${dayKey}_${block.label}_${e.title}_${ci}`]).length,0);
+    const blockTotalEx=block.exercises.reduce((c,e)=>c+(e.checks||[]).length,0);
+    html+=`
+      <div class="block open" id="block-${bi}">
+        <div class="block-header" onclick="toggleBlock(${bi})">
+          <div class="block-icon block-icon-${block.type}">${block.icon}</div>
+          <span style="font-size:14px;font-weight:500;color:var(--text)">${block.label}</span>
+          <span class="block-progress">${blockDoneEx}/${blockTotalEx}</span>
+          <span class="block-time">${block.time}</span>
+          <span class="block-chevron">▾</span>
+        </div>
+        <div class="block-body">
+    `;
+
+    block.exercises.forEach((ex,ei)=>{
+      if(ei>0) html+=`<hr class="ex-divider">`;
+      const chatId=`chat-${bi}-${ei}`;
+      const ytQuery=encodeURIComponent(`guitar ${ex.title} lesson tutorial`);
+      const ytUrl=`https://www.youtube.com/results?search_query=${ytQuery}`;
+      const exContext=JSON.stringify({title:ex.title,desc:ex.desc||'',week:curWeek,day:day.label,block:block.label}).replace(/"/g,'&quot;');
+
+      html+=`<div class="exercise">`;
+      html+=`<div class="ex-title">${ex.title}</div>`;
+      if(ex.desc) html+=`<div class="ex-desc">${ex.desc}</div>`;
+      if(ex.focus) html+=`<div class="ex-focus">→ ${ex.focus}</div>`;
+      if(ex.tab) html+=`<div class="tab-container"><div class="tab-header"><span>TABLATURA</span><span style="opacity:0.5">Am</span></div><div class="tab-body">${ex.tab}</div></div>`;
+
+      if(ex.checks && ex.checks.length){
+        html+=`<div class="checklist">`;
+        ex.checks.forEach((c,ci)=>{
+          const ck=`${dayKey}_${block.label}_${ex.title}_${ci}`;
+          const checked=state.checks[ck];
+          html+=`<div class="check-item${checked?' checked':''}" onclick="toggleCheck('${ck}')">
+            <div class="check-box"><span class="check-mark">✓</span></div>
+            <span class="check-text">${c}</span>
+          </div>`;
+        });
+        html+=`</div>`;
+      }
+
+      if(ex.note){
+        const nk=`${dayKey}_note_${ei}`;
+        html+=`<div style="margin-top:12px;"><div class="notes-label">Anotações</div>
+          <textarea class="notes-area" placeholder="Escreva aqui suas observações, descobertas, dificuldades..." oninput="saveNote('${nk}',this.value)">${state.notes[nk]||''}</textarea></div>`;
+      }
+
+      // Action buttons: chat + youtube
+      html+=`<div class="ex-actions">
+        <button class="ex-action-btn chat-btn" onclick="toggleExChat('${chatId}','${exContext}')">💬 Perguntar / adaptar</button>
+        <a class="ex-action-btn yt-btn" href="${ytUrl}" target="_blank">▶ Ver no YouTube</a>
+      </div>`;
+
+      // Chat panel
+      html+=`<div class="ex-chat" id="${chatId}">
+        <div class="ex-chat-header">
+          <span>CLAUDE · ${ex.title.substring(0,30)}</span>
+          <span class="ex-chat-close" onclick="toggleExChat('${chatId}','${exContext}')">×</span>
+        </div>
+        <div class="quick-replies">
+          <button class="quick-reply" onclick="sendQuick('${chatId}','${exContext}','Não entendi o que é pra fazer')">Não entendi</button>
+          <button class="quick-reply" onclick="sendQuick('${chatId}','${exContext}','Esse exercício está muito fácil, me dá uma versão mais difícil')">Tá fácil</button>
+          <button class="quick-reply" onclick="sendQuick('${chatId}','${exContext}','Estou travando nesse exercício. O que pode estar errado?')">Estou travando</button>
+          <button class="quick-reply" onclick="sendQuick('${chatId}','${exContext}','Me dá uma dica de como soar mais próximo do John Mayer ou Mateus Asato nesse exercício')">Dica de estilo</button>
+        </div>
+        <div class="ex-chat-messages" id="${chatId}-msgs"></div>
+        <div class="ex-chat-input-row">
+          <input class="ex-chat-input" id="${chatId}-input" placeholder="Pergunte qualquer coisa sobre esse exercício..." onkeydown="if(event.key==='Enter')sendChat('${chatId}','${exContext}')">
+          <button class="ex-chat-send" id="${chatId}-send" onclick="sendChat('${chatId}','${exContext}')">Enviar</button>
+        </div>
+      </div>`;
+
+      html+=`</div>`;
+    });
+
+    html+=`</div></div>`;
+  });
+
+  html+=`</div>`;
+  document.getElementById('session-content').innerHTML=html;
+}
+
+function toggleBlock(i){
+  const b=document.getElementById('block-'+i);
+  b.classList.toggle('open');
+}
+
+function toggleCheck(key){
+  state.checks[key]=!state.checks[key];
+  save(); updateStats();
+  const el=document.querySelector(`[onclick="toggleCheck('${key}')"]`);
+  if(el) el.classList.toggle('checked',state.checks[key]);
+  const check=el&&el.querySelector('.check-mark');
+  if(check) check.style.display=state.checks[key]?'block':'none';
+  const text=el&&el.querySelector('.check-text');
+  if(text){text.style.color=state.checks[key]?'var(--green)':'var(--text2)';text.style.textDecoration=state.checks[key]?'line-through':'none';text.style.opacity=state.checks[key]?'0.7':'1';}
+  showToast(state.checks[key]?'✓ Exercício marcado!':'Exercício desmarcado');
+}
+
+function saveNote(key,val){state.notes[key]=val;save();}
+
+function markDone(key){
+  const d=new Date(); const dk=`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  state.done[key]=!state.done[key];
+  if(state.done[key]) state.done[dk]=true;
+  save(); updateStats(); renderDaySelector();
+  const btn=document.querySelector('.complete-btn');
+  if(btn){btn.classList.toggle('done',state.done[key]);btn.textContent=state.done[key]?'✓ Concluído':'Marcar dia como feito';}
+  if(state.done[key]) showToast('🔥 Dia concluído! Streak mantido!','green');
+  else showToast('Dia desmarcado');
+  buildMiniCal();
+}
+
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show'+(type?' '+type:'');
+  setTimeout(()=>t.className='toast',2500);
+}
+
+function buildMiniCal(){
+  const d=new Date(); const today=new Date(d);
+  d.setDate(1); const firstDay=d.getDay();
+  const year=d.getFullYear(); const month=d.getMonth();
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  let html='';
+  for(let i=0;i<firstDay;i++) html+=`<div class="mini-day future"></div>`;
+  for(let day=1;day<=daysInMonth;day++){
+    const isToday=day===today.getDate();
+    const key=`${year}-${month}-${day}`;
+    const done=state.done[key];
+    const isFuture=day>today.getDate();
+    html+=`<div class="mini-day${isToday?' today':''}${done?' done':''}${isFuture?' future':''}">${day}</div>`;
+  }
+  document.getElementById('mini-cal').innerHTML=html;
+}
+
+// ─── METRONOME ───────────────────────────────────────────────────────────────
+
+const metro = {
+  bpm: 80,
+  sig: [4, 4],       // [beats, noteValue]
+  sub: 1,            // subdivisions per beat: 1=quarter, 2=eighth, 3=triplet, 4=sixteenth
+  running: false,
+  ctx: null,
+  nextTime: 0,
+  currentBeat: 0,    // beat index (0-based within bar)
+  currentSub: 0,     // subdivision index within beat
+  totalSteps: 0,     // sig[0] * sub
+  currentStep: 0,
+  lookahead: 0.1,    // seconds
+  interval: 25,      // ms scheduler interval
+  timerId: null,
+  visualTimerId: null,
+  activeStep: -1,
+};
+
+function metroInit(){
+  if(!metro.ctx) metro.ctx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function changeBpm(delta){
+  setBpm(Math.min(220, Math.max(40, metro.bpm + delta)));
+}
+
+function setBpm(v){
+  metro.bpm = Math.round(v);
+  document.getElementById('metro-bpm-display').textContent = metro.bpm;
+  document.getElementById('metro-slider').value = metro.bpm;
+}
+
+function setSig(beats, noteVal){
+  metro.sig = [beats, noteVal];
+  document.querySelectorAll('.metro-sig-btn').forEach(b=>{
+    const txt = b.textContent.trim();
+    b.classList.toggle('active', txt === beats+'/'+noteVal);
+  });
+  metro.currentStep = 0;
+  buildBeats();
+}
+
+function setSub(s){
+  metro.sub = s;
+  document.querySelectorAll('.metro-sub-btn').forEach((b,i)=>b.classList.toggle('active', i+1===s));
+  metro.currentStep = 0;
+  buildBeats();
+}
+
+function buildBeats(){
+  const total = metro.sig[0] * metro.sub;
+  metro.totalSteps = total;
+  const container = document.getElementById('metro-beats');
+  if(!container) return;
+  let html = '';
+  for(let i=0; i<total; i++){
+    const isAccent = (i % metro.sub === 0);
+    html += `<div class="metro-beat${isAccent?' accent':''}" id="mb-${i}"></div>`;
+  }
+  container.innerHTML = html;
+}
+
+function scheduleClick(time, isDownbeat, isSub){
+  const ctx = metro.ctx;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  if(isDownbeat){
+    osc.frequency.value = 1800;
+    gain.gain.setValueAtTime(0.9, time);
+  } else if(isSub && metro.sub > 1){
+    osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.25, time);
+  } else {
+    osc.frequency.value = 1200;
+    gain.gain.setValueAtTime(0.55, time);
+  }
+
+  gain.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
+  osc.start(time);
+  osc.stop(time + 0.05);
+
+  const delay = (time - ctx.currentTime) * 1000;
+  const step = metro.currentStep;
+
+  // count-in: flash azul e countdown de batidas
+  if(macro.running && macro.inCountIn && step % metro.sub === 0){
+    const beatNum = Math.floor(step / metro.sub); // 0-based beat within bar
+    const totalBeats = metro.sig[0];
+    const barNum = macro.COUNT_IN_BARS - macro.countInBarsLeft + 1; // 1 ou 2
+    setTimeout(()=>{
+      flashBeatCountIn(step);
+      const remaining = totalBeats - beatNum;
+      const dots = Array.from({length: totalBeats}, (_,i) => {
+        if(i < beatNum) return '·';
+        if(i === beatNum) return (beatNum === totalBeats-1 ? '▶' : String(remaining));
+        return String(totalBeats - i);
+      });
+      setMacroStatus(`Compasso ${barNum}/${macro.COUNT_IN_BARS}  ${dots.join('  ')}`);
+    }, Math.max(0, delay));
+  } else {
+    setTimeout(()=>flashBeat(step), Math.max(0, delay));
+  }
+}
+
+function flashBeat(step){
+  document.querySelectorAll('.metro-beat').forEach((b,i)=>{
+    b.classList.remove('active','downbeat');
+    b.style.background = '';
+    if(i===step){
+      b.classList.add('active');
+      if(i % metro.sub === 0) b.classList.add('downbeat');
+    }
+  });
+}
+
+function flashBeatCountIn(step){
+  document.querySelectorAll('.metro-beat').forEach((b,i)=>{
+    b.classList.remove('active','downbeat');
+    b.style.background = '';
+    if(i===step){
+      b.style.background = 'var(--blue)';
+      b.style.boxShadow = '0 0 8px rgba(91,155,213,0.6)';
+    } else {
+      b.style.boxShadow = '';
+    }
+  });
+}
+
+function scheduler(){
+  const ctx = metro.ctx;
+  const subDuration = 60 / metro.bpm / metro.sub;
+  const beatMult = metro.sig[1] === 8 ? 0.5 : 1;
+  const stepDuration = subDuration * beatMult;
+
+  while(metro.nextTime < ctx.currentTime + metro.lookahead){
+    const isDownbeat = metro.currentStep === 0;
+    const isSub = (metro.currentStep % metro.sub !== 0);
+    scheduleClick(metro.nextTime, isDownbeat, isSub);
+
+    // advance step
+    const prevStep = metro.currentStep;
+    metro.nextTime += stepDuration;
+    metro.currentStep = (metro.currentStep + 1) % metro.totalSteps;
+
+    // bar just completed (wrapped back to 0) — notify macro
+    if(metro.currentStep === 0 && prevStep !== 0 && macro.running){
+      const delay = (metro.nextTime - ctx.currentTime) * 1000;
+      setTimeout(onMacroBarComplete, Math.max(0, delay - 50));
+    }
+  }
+}
+
+function toggleMetro(){
+  metroInit();
+  if(metro.ctx.state === 'suspended') metro.ctx.resume();
+
+  if(metro.running){
+    clearInterval(metro.timerId);
+    metro.running = false;
+    metro.currentStep = 0;
+    document.querySelectorAll('.metro-beat').forEach(b=>{
+      b.classList.remove('active','downbeat');
+      b.style.background=''; b.style.boxShadow='';
+    });
+    const btn = document.getElementById('metro-play-btn');
+    if(btn){ btn.textContent = '▶ Iniciar'; btn.classList.remove('running'); }
+  } else {
+    buildBeats();
+    metro.running = true;
+    metro.nextTime = metro.ctx.currentTime + 0.05;
+    metro.currentStep = 0;
+    metro.timerId = setInterval(scheduler, metro.interval);
+    const btn = document.getElementById('metro-play-btn');
+    if(btn){ btn.textContent = '⏹ Parar'; btn.classList.add('running'); }
+  }
+}
+
+// Init beats display on load
+document.addEventListener('DOMContentLoaded', ()=>{ buildBeats(); });
+
+// ─── MACRO ENGINE ────────────────────────────────────────────────────────────
+
+const macro = {
+  steps: [
+    { bpm: 90,  bars: 4 },
+    { bpm: 100, bars: 4 },
+    { bpm: 110, bars: 4 },
+  ],
+  running: false,
+  currentStepIdx: 0,
+  barsLeft: 0,
+  totalBars: 0,
+  barsDone: 0,
+  countIn: true,
+  inCountIn: false,
+  countInBarsLeft: 0,   // quantos compassos de count-in ainda faltam
+  COUNT_IN_BARS: 2,     // sempre 2 compassos de preparação
+};
+
+function toggleMacroPanel(){
+  const panel = document.getElementById('macro-panel');
+  const btn   = document.getElementById('macro-toggle-btn');
+  panel.classList.toggle('open');
+  btn.classList.toggle('open');
+  if(panel.classList.contains('open')) renderMacroSteps();
+}
+
+function renderMacroSteps(){
+  const container = document.getElementById('macro-steps');
+  if(!container) return;
+  let html = '';
+  macro.steps.forEach((s, i) => {
+    const isActive  = macro.running && i === macro.currentStepIdx;
+    const isDone    = macro.running && i < macro.currentStepIdx;
+    html += `
+      <div class="macro-step${isActive?' active-step':''}${isDone?' done-step':''}" id="macro-step-${i}">
+        <span class="macro-step-num">${i+1}</span>
+        <div>
+          <input class="macro-input" type="number" min="40" max="220" value="${s.bpm}"
+            onchange="macro.steps[${i}].bpm=Math.min(220,Math.max(40,+this.value))"
+            ${macro.running?'disabled':''}>
+          <span class="macro-input-label">BPM</span>
+        </div>
+        <div>
+          <input class="macro-input" type="number" min="1" max="64" value="${s.bars}"
+            onchange="macro.steps[${i}].bars=Math.min(64,Math.max(1,+this.value))"
+            ${macro.running?'disabled':''}>
+          <span class="macro-input-label">compassos</span>
+        </div>
+        <button class="macro-remove" onclick="removeMacroStep(${i})" ${macro.running?'disabled':''}>×</button>
+      </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function addMacroStep(){
+  const last = macro.steps[macro.steps.length - 1];
+  macro.steps.push({ bpm: Math.min(220, (last ? last.bpm : 80) + 10), bars: 4 });
+  renderMacroSteps();
+}
+
+function removeMacroStep(i){
+  if(macro.steps.length <= 1) return;
+  macro.steps.splice(i, 1);
+  renderMacroSteps();
+}
+
+function setMacroStatus(txt){
+  const el = document.getElementById('macro-status');
+  if(el) el.textContent = txt;
+}
+
+function setMacroProgress(pct){
+  const el = document.getElementById('macro-progress-fill');
+  if(el) el.style.width = pct + '%';
+}
+
+// Called every time the metrônomo completes a bar (currentStep wraps to 0)
+function onMacroBarComplete(){
+  if(!macro.running) return;
+
+  // Ainda no count-in
+  if(macro.inCountIn){
+    macro.countInBarsLeft--;
+    if(macro.countInBarsLeft > 0){
+      // ainda falta(m) compasso(s) de preparação
+      setMacroStatus(`Preparando… compasso ${macro.COUNT_IN_BARS - macro.countInBarsLeft + 1} de ${macro.COUNT_IN_BARS}`);
+      return;
+    }
+    // count-in terminou — começa de verdade
+    macro.inCountIn = false;
+    playAccentTone();
+    document.querySelectorAll('.metro-beat').forEach(b=>{
+      b.style.background=''; b.style.boxShadow='';
+    });
+    const step = macro.steps[0];
+    setMacroStatus(`Etapa 1/${macro.steps.length} · ${step.bpm} BPM · ${step.bars} compasso${step.bars!==1?'s':''}`);
+    return;
+  }
+
+  macro.barsLeft--;
+  macro.barsDone++;
+
+  const totalBars = macro.steps.reduce((a,s)=>a+s.bars,0);
+  setMacroProgress(Math.round(macro.barsDone / totalBars * 100));
+
+  const step = macro.steps[macro.currentStepIdx];
+  setMacroStatus(`Etapa ${macro.currentStepIdx+1}/${macro.steps.length} · ${step.bpm} BPM · ${macro.barsLeft} compasso${macro.barsLeft!==1?'s':''} restante${macro.barsLeft!==1?'s':''}`);
+
+  if(macro.barsLeft <= 0){
+    macro.currentStepIdx++;
+    if(macro.currentStepIdx >= macro.steps.length){
+      // fim do ciclo — reinicia do zero (loop infinito)
+      macro.currentStepIdx = 0;
+      macro.barsDone = 0;
+      macro.barsLeft = macro.steps[0].bars;
+      setBpm(macro.steps[0].bpm);
+      renderMacroSteps();
+      setMacroProgress(0);
+      playAccentTone();
+      // toca um bip duplo para sinalizar o reinício
+      setTimeout(playAccentTone, 180);
+      setMacroStatus(`↺ Reiniciando · Etapa 1/${macro.steps.length} · ${macro.steps[0].bpm} BPM`);
+      showToast('↺ Macro reiniciando…');
+      return;
+    }
+    const next = macro.steps[macro.currentStepIdx];
+    macro.barsLeft = next.bars;
+    setBpm(next.bpm);
+    renderMacroSteps();
+    playAccentTone();
+    setMacroStatus(`Etapa ${macro.currentStepIdx+1}/${macro.steps.length} · ${next.bpm} BPM · ${next.bars} compasso${next.bars!==1?'s':''}`);
+  }
+}
+
+function playAccentTone(){
+  if(!metro.ctx) return;
+  const ctx = metro.ctx;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.frequency.value = 2200;
+  gain.gain.setValueAtTime(0.6, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+  osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.13);
+}
+
+function toggleMacro(){
+  if(macro.running){ stopMacro(false); return; }
+  startMacro();
+}
+
+function startMacro(){
+  if(macro.steps.length === 0) return;
+  metroInit();
+  if(metro.ctx.state === 'suspended') metro.ctx.resume();
+
+  if(metro.running){
+    clearInterval(metro.timerId);
+    metro.running = false;
+  }
+
+  macro.running = true;
+  macro.currentStepIdx = 0;
+  macro.barsDone = 0;
+  macro.barsLeft = macro.steps[0].bars;
+  macro.inCountIn = true;
+  macro.countInBarsLeft = macro.COUNT_IN_BARS;
+
+  setBpm(macro.steps[0].bpm);
+  buildBeats();
+  renderMacroSteps();
+  setMacroProgress(0);
+  setMacroStatus(`Preparando… compasso 1 de ${macro.COUNT_IN_BARS}`);
+
+  metro.running = true;
+  metro.nextTime = metro.ctx.currentTime + 0.05;
+  metro.currentStep = 0;
+  metro.timerId = setInterval(scheduler, metro.interval);
+
+  const playBtn = document.getElementById('metro-play-btn');
+  if(playBtn){ playBtn.textContent='⏹ Parar'; playBtn.classList.add('running'); }
+  const runBtn = document.getElementById('macro-run-btn');
+  if(runBtn){ runBtn.textContent='⏹ Parar macro'; runBtn.classList.add('running'); }
+}
+
+function stopMacro(finished){
+  macro.running = false;
+  macro.inCountIn = false;
+  clearInterval(metro.timerId);
+  metro.running = false;
+  metro.currentStep = 0;
+  document.querySelectorAll('.metro-beat').forEach(b=>{
+    b.classList.remove('active','downbeat');
+    b.style.background=''; b.style.boxShadow='';
+  });
+
+  const playBtn = document.getElementById('metro-play-btn');
+  if(playBtn){ playBtn.textContent='▶ Iniciar'; playBtn.classList.remove('running'); }
+
+  const runBtn = document.getElementById('macro-run-btn');
+  if(runBtn){ runBtn.textContent='▶ Executar macro'; runBtn.classList.remove('running'); }
+
+  renderMacroSteps();
+  setMacroProgress(finished ? 100 : 0);
+  setMacroStatus(finished ? '✓ Sequência concluída!' : '');
+
+  if(finished){
+    showToast('🎸 Macro concluído!','green');
+    // reset after 2s
+    setTimeout(()=>{
+      macro.currentStepIdx = 0;
+      renderMacroSteps();
+      setMacroProgress(0);
+      setMacroStatus('');
+    }, 3000);
+  }
+}
+
+// ─── EXERCISE CHAT ──────────────────────────────────────────────────────────
+
+const chatHistories = {};
+
+function toggleExChat(id, ctxStr){
+  const panel = document.getElementById(id);
+  if(!panel) return;
+  panel.classList.toggle('open');
+  if(panel.classList.contains('open') && !chatHistories[id]){
+    chatHistories[id] = [];
+    const msgs = document.getElementById(id+'-msgs');
+    if(msgs && msgs.children.length === 0){
+      appendMsg(id, 'assistant', 'Oi! Estou aqui pra ajudar com esse exercício. Pode perguntar qualquer coisa — se não entendeu, se ficou fácil demais, se está travando, ou se quer uma dica de estilo.');
+    }
+  }
+}
+
+function sendQuick(id, ctxStr, text){
+  const panel = document.getElementById(id);
+  if(panel && !panel.classList.contains('open')){
+    panel.classList.add('open');
+    chatHistories[id] = chatHistories[id] || [];
+    const msgs = document.getElementById(id+'-msgs');
+    if(msgs && msgs.children.length === 0){
+      appendMsg(id, 'assistant', 'Oi! Estou aqui pra ajudar com esse exercício.');
+    }
+  }
+  sendChatMsg(id, ctxStr, text);
+}
+
+function sendChat(id, ctxStr){
+  const input = document.getElementById(id+'-input');
+  if(!input || !input.value.trim()) return;
+  const text = input.value.trim();
+  input.value = '';
+  sendChatMsg(id, ctxStr, text);
+}
+
+async function sendChatMsg(id, ctxStr, userText){
+  let ctx = {};
+  try { ctx = JSON.parse(ctxStr.replace(/&quot;/g,'"')); } catch(e){}
+  
+  chatHistories[id] = chatHistories[id] || [];
+  chatHistories[id].push({role:'user', content: userText});
+  appendMsg(id, 'user', userText);
+
+  const sendBtn = document.getElementById(id+'-send');
+  if(sendBtn) sendBtn.disabled = true;
+  const loadId = appendMsg(id, 'assistant', 'pensando...', true);
+
+  const systemPrompt = `Você é um coach de guitarra especializado. O usuário está seguindo um plano de 20 semanas de guitarra, nível intermediário-avançado, com referências em John Mayer, Mateus Asato, SRV e Guns N' Roses. Ele toca uma Fender Stratocaster American Performer.
+
+Contexto do exercício atual:
+- Semana: ${ctx.week}
+- Dia: ${ctx.day}
+- Bloco: ${ctx.block}
+- Exercício: ${ctx.title}
+- Descrição: ${ctx.desc}
+
+Responda em português. Seja direto, prático e motivador. Máximo 4-5 frases. Se o exercício está fácil, sugira variação mais difícil (mais BPM, nova técnica, transpor, de olhos fechados). Se não entendeu, explique diferente com analogia. Se está travando, dê um micro-exercício específico.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'anthropic-dangerous-direct-browser-calls': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 400,
+        system: systemPrompt,
+        messages: chatHistories[id]
+      })
+    });
+    if(!res.ok){
+      const err = await res.text();
+      throw new Error(err);
+    }
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Não consegui responder. Tente novamente.';
+    chatHistories[id].push({role:'assistant', content: reply});
+    updateMsg(loadId, reply);
+  } catch(e) {
+    console.error('Chat error:', e);
+    updateMsg(loadId, '⚠️ Erro ao conectar. Certifique-se de que está usando o app dentro do Claude.ai e tente novamente.');
+  }
+  if(sendBtn) sendBtn.disabled = false;
+}
+
+function appendMsg(id, role, text, loading=false){
+  const msgs = document.getElementById(id+'-msgs');
+  if(!msgs) return null;
+  const msgId = 'msg-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+  const div = document.createElement('div');
+  div.className = `chat-msg ${role}${loading?' loading':''}`;
+  div.id = msgId;
+  div.innerHTML = text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return msgId;
+}
+
+function updateMsg(id, text){
+  const el = document.getElementById(id);
+  if(el){
+    el.classList.remove('loading');
+    el.innerHTML = text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+    el.closest('.ex-chat-messages').scrollTop = 99999;
+  }
+}
+
+// ─── CURSO 2 — MAYER METHOD (18 módulos) ────────────────────────────────────
+
+const MAYER_MODULES = [
+  { mod:1, title:"Postura, mão direita e palheta", goal:"Construir a base técnica que John Mayer tem: mão direita poderosa, palheta precisa e postura que não cria tensão",
+    days:[
+      { day:"Qui", label:"Palheta e alternância", duration:45, blocks:[
+        { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+          { title:"Relaxamento de pulso", desc:"Agite o pulso livremente por 30s. Faça círculos lentos com o punho. A tensão na mão direita é o maior inimigo da velocidade e do tom.", checks:["Pulso relaxado antes de pegar a guitarra"] }
+        ]},
+        { type:"scale", label:"Alternância de palheta", icon:"🗺️", time:"22 min", exercises:[
+          { title:"Down-up em corda solta — o fundamento", desc:"Corda 1 solta. Alterne para baixo e para cima, metrônomo em 60bpm. Cada batida deve ter exatamente o mesmo volume e timbre. Foco: ângulo da palheta, não a força.", tab: svgAlt(), checks:["Som igual no down e no up","Pulso movendo, não o braço inteiro","60bpm limpo → 80bpm → 100bpm"] },
+          { title:"Alternância em 6 cordas sequenciais", desc:"Desça pelas 6 cordas (1→6) fazendo alternância contínua, sem parar. Suba de volta (6→1). O objetivo é manter o ritmo e o som constantes ao trocar de corda.", checks:["Troca de corda sem acelerar ou travar","Som consistente em todas as cordas","Tentou em 80bpm e 100bpm"] }
+        ]},
+        { type:"app", label:"Aplicação musical", icon:"🎵", time:"10 min", exercises:[
+          { title:"Arpejo de Am com alternância", desc:"Am na casa 5 (forma E do CAGED). Arpejar as 6 cordas down-up continuamente. Este é o exercício que une mão direita e esquerda.", tab: svgArpAlt(), checks:["Arpejo fluido sem pausas","Alternância mantida durante o arpejo","Tentou variar o BPM"] }
+        ]},
+        { type:"theory", label:"Reflexão", icon:"📖", time:"5 min", exercises:[
+          { title:"O que soa melhor: palheta grossa ou fina?", desc:"Mayer usa palheta grossa (1.0mm+). Experimente o que tem. Anote a diferença de timbre.", note:true, checks:["Observação registrada"] }
+        ]}
+      ]},
+      { day:"Sex", label:"Coordenação e independência", duration:45, blocks:[
+        { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+          { title:"Cromático 1-2-3-4 em todas as cordas", desc:"Casas 5-6-7-8 em todas as 6 cordas. Metrônomo 70bpm. Cada dedo cai perpendicular à corda, perto do traste, pressão mínima.", checks:["Todas as notas limpas sem buzz","Dedos curvados, não deitados","Tempo constante"] }
+        ]},
+        { type:"scale", label:"Independência de dedos", icon:"🗺️", time:"22 min", exercises:[
+          { title:"Spider exercise — os 4 dedos em 4 cordas", desc:"Dedo 1 na corda 6 casa 5, dedo 2 na corda 5 casa 6, dedo 3 na corda 4 casa 7, dedo 4 na corda 3 casa 8. Agora mova só o dedo 1 para a próxima casa. O resto não se move.", tab: svgSpider(), checks:["Movimento isolado de cada dedo","Outros dedos permanecem na posição","Chegou a 80bpm limpo"] },
+          { title:"Trilo 1-3 e 2-4", desc:"Trilo entre dedos 1 e 3 na mesma corda: hammer-on e pull-off contínuos. Depois 2-4. Esses são os dedos mais difíceis de independência.", checks:["Trilo 1-3 limpo por 30s","Trilo 2-4 limpo por 30s","Ambas as notas audíveis no trilo"] }
+        ]},
+        { type:"app", label:"Aplicação", icon:"🎵", time:"10 min", exercises:[
+          { title:"Escala cromática ligada com alternância", desc:"Suba pelo braço cromáticamente de casa 1 a 12 na corda 6, usando alternância. Desça voltando. Técnica pura.", checks:["Subida limpa","Descida limpa","Tempo constante"] }
+        ]},
+        { type:"theory", label:"Reflexão", icon:"📖", time:"5 min", exercises:[
+          { title:"Qual dedo é mais fraco?", note:true, desc:"Geralmente é o 4 (mindinho) ou a independência 3-4. Anote para priorizar.", checks:["Fraqueza identificada"] }
+        ]}
+      ]},
+      { day:"Seg", label:"Dinâmica da palheta e tom", duration:45, blocks:[
+        { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+          { title:"Cromático com variação de dinâmica", desc:"Mesmo exercício cromático, mas toque 3 vezes: forte (ff), médio (mf) e suave (p). Mesmo tempo, só muda a força do toque.", checks:["Diferença audível entre os três níveis","Tempo constante nos três"] }
+        ]},
+        { type:"lick", label:"Tom e ataque", icon:"🎸", time:"25 min", exercises:[
+          { title:"Posição da palheta e ângulo", desc:"Experimente 3 posições: próximo ao captador do braço (tom quente), no meio, próximo à ponte (tom brilhante). Mayer alterna isso para dinâmica. Note a diferença.", checks:["Diferença de timbre identificada em 3 posições","Sabe quando usar cada posição"] },
+          { title:"Ataque: perpendicular vs. angulado", desc:"Palheta 90° com a corda = ataque forte e brilhante. Palheta levemente angulada = desliza mais suave. Tente as duas em colcheias em A.", checks:["Testou os dois ângulos","Tem preferência identificada para cada contexto"] }
+        ]},
+        { type:"app", label:"Aplicação", icon:"🎵", time:"7 min", exercises:[
+          { title:"Frase de Am variando posição da palheta", desc:"Mesma frase de 4 compassos, toque 3 vezes variando a posição da palheta. Grave e ouça a diferença.", checks:["3 versões tocadas","Diferença audível na gravação"] }
+        ]}
+      ]},
+      { day:"Ter", label:"Coordenação mão D + E", duration:45, blocks:[
+        { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+          { title:"Sincronização: um dedo por vez", desc:"Am pentatônica posição 1. Toque uma nota de cada vez, garantindo que a palheta e o dedo da mão esquerda chegam EXATAMENTE ao mesmo tempo. Lento: 50bpm.", checks:["Sincronização perfeita a 50bpm","Nenhuma nota soa antes ou depois da palheta"] }
+        ]},
+        { type:"scale", label:"Coordenação técnica", icon:"🗺️", time:"25 min", exercises:[
+          { title:"Escala maior de A — coordenação", desc:"A maior posição 1 (casa 5), suave e lento. O foco não é a escala: é garantir que cada nota soa no exato momento certo. Metrônomo 60bpm.", tab: svgAMaj(), checks:["Cada nota sincronizada com o metrônomo","Nenhum buzz ou nota abafada","Conseguiu chegar a 90bpm mantendo qualidade"] },
+          { title:"Muting com a mão direita", desc:"Enquanto toca, a palma da mão direita encosta levemente nas cordas mais graves que não estão sendo usadas. Isso elimina ruído e é essencial para o som limpo do Mayer.", checks:["Cordas indesejadas silenciadas","Mão direita relaxada durante o muting","Aplicou durante a escala de A maior"] }
+        ]},
+        { type:"app", label:"Aplicação", icon:"🎵", time:"7 min", exercises:[
+          { title:"Solo limpo sobre backing em A", desc:"Backing track blues em A. Toque suave, focando no som limpo. Menos notas, mais qualidade.", checks:["Zero buzz indesejado","Muting aplicado","Escolheu notas com intenção"] }
+        ]}
+      ]},
+      { day:"Qua", label:"Revisão + gravação de referência", duration:45, blocks:[
+        { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+          { title:"Aquecimento completo do módulo 1", desc:"Cromático 1-2-3-4, trilo 1-3 e 2-4, alternância em 6 cordas. 8 minutos fluindo.", checks:["Aquecimento completo"] }
+        ]},
+        { type:"scale", label:"Revisão técnica", icon:"🗺️", time:"12 min", exercises:[
+          { title:"Checklist do módulo 1", desc:"Teste cada item: 1) Alternância soa igual no up e down? 2) Dedos independentes no spider? 3) Muting funcional? 4) Sincronização mão D+E?", checks:["Alternância ✓","Independência ✓","Muting ✓","Sincronização ✓"] }
+        ]},
+        { type:"app", label:"Performance", icon:"🎵", time:"20 min", exercises:[
+          { title:"Gravar 2 minutos de solo técnico limpo", desc:"Backing blues em Am. Objetivo: zero buzz, zero nota sujeira, zero rush. Qualidade acima de quantidade. Esta é a base de tudo que vem depois.", checks:["Gravação feita","Ouviu criticamente","Identificou 1 ponto de melhora"] }
+        ]},
+        { type:"theory", label:"Reflexão", icon:"📖", time:"5 min", exercises:[
+          { title:"O que mudou na sua sonoridade?", note:true, checks:["Análise feita"] }
+        ]}
+      ]}
+    ]
+  },
+
+  { mod:2, title:"Escalas maiores pelo braço", goal:"Dominar a escala maior nas 5 posições CAGED e usá-la musicalmente — não só tecnicamente",
+    days:[
+      { day:"Qui", label:"A maior — posições 1 e 2", duration:45, blocks:[
+        { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+          { title:"Alternância em semicolcheias", desc:"Corda solta, 90bpm. Alternância pura por 8 minutos. É o melhor aquecimento de mão direita.", checks:["Chegou a 90bpm limpo"] }
+        ]},
+        { type:"scale", label:"Escala maior — posições 1 e 2", icon:"🗺️", time:"25 min", exercises:[
+          { title:"A maior posição 1 — casa 5", desc:"Começa na corda 6, casa 5. São 7 notas (não 5 como a pentatônica). As 2 notas extras são a 2ª (Si) e a 6ª (Fá#). São exatamente o que faz o Mayer soar 'maior' e não apenas blues.", tab: svgAMaj1(), checks:["Posição 1 tocada limpa a 80bpm","2ª e 6ª identificadas na escala","Escalas em terças: 1-3, 2-4 (treino de ouvido)"] },
+          { title:"A maior posição 2 — casa 7", desc:"Mesma tonalidade, segunda posição. Compartilha notas com a posição 1. Identifique a nota pivô entre as duas.", tab: svgAMaj2(), checks:["Posição 2 memorizada","Conexão posição 1 → 2 executada","Nota pivô identificada (Si na corda 2, casa 7)"] }
+        ]},
+        { type:"app", label:"Aplicação", icon:"🎵", time:"7 min", exercises:[
+          { title:"Melodia de 'Something Like Olivia' (Mayer)", desc:"Mayer usa muito a escala maior de forma melódica. Tente reproduzir o riff principal por ouvido em A maior.", checks:["Tentou por ouvido","Reproduziu pelo menos a primeira frase"] }
+        ]}
+      ]},
+      { day:"Sex", label:"A maior — posições 3, 4 e 5", duration:45, blocks:[
+        { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+          { title:"Spider nas casas 7-10", desc:"Spider exercise mas na região média do braço. Aquece a posição que você vai usar hoje.", checks:["Spider limpo nesta região"] }
+        ]},
+        { type:"scale", label:"Posições 3, 4 e 5", icon:"🗺️", time:"27 min", exercises:[
+          { title:"Posições 3, 4 e 5 da maior em A", desc:"Complete o mapa: posição 3 começa casa 9, posição 4 casa 12, posição 5 volta para o início uma oitava acima. Juntas, as 5 posições cobrem o braço todo.", tab: svgAMaj345(), checks:["Posição 3 localizada","Posição 4 localizada","Posição 5 localizada e conectada à 1"] }
+        ]},
+        { type:"app", label:"Solo em A maior", icon:"🎵", time:"5 min", exercises:[
+          { title:"Solo horizontal — da casa 5 à 17", desc:"Backing track em A maior. Regra: comece na posição 1 e chegue até a posição 4 no solo.", checks:["Usou pelo menos 3 posições","Movimento horizontal sem travar"] }
+        ]}
+      ]},
+      { day:"Seg", label:"Escalas em sequências e terças", duration:45, blocks:[
+        { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+          { title:"A maior posição 1 fluida", desc:"Posição 1 subindo e descendo, 100bpm. Deve estar no piloto automático.", checks:["Fluida sem pensar"] }
+        ]},
+        { type:"scale", label:"Sequências melódicas", icon:"🗺️", time:"25 min", exercises:[
+          { title:"Escala em terças — o som do Mayer", desc:"Em vez de tocar 1-2-3-4-5, toque 1-3, 2-4, 3-5, 4-6, etc. São intervalos de terça. São a base das melodias do Mayer e do SRV.", tab: svgTerças(), checks:["Terças na posição 1 executadas","Soa musical, não mecânico","Tentou improvisar usando terças"] },
+          { title:"Escala em sequências de 3", desc:"1-2-3, 2-3-4, 3-4-5, etc. Soa como um exercício clássico mas é o vocabulário de solos fluidos.", checks:["Sequência de 3 executada subindo","Sequência de 3 executada descendo","Tentou em 90bpm"] }
+        ]},
+        { type:"app", label:"Aplicação melódica", icon:"🎵", time:"7 min", exercises:[
+          { title:"Solo usando só terças e sequências", desc:"Backing em A. Desafio: evite a pentatônica. Use só a maior com terças e sequências.", checks:["Solo executado sem pentatônica","Soou melódico"] }
+        ]}
+      ]},
+      { day:"Ter", label:"Escalas em G e D maior", duration:45, blocks:[
+        { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+          { title:"A maior completa — 5 posições em sequência", desc:"Passagem por todas as 5 posições sem parar. 80bpm.", checks:["5 posições em sequência sem travar"] }
+        ]},
+        { type:"scale", label:"G maior e D maior", icon:"🗺️", time:"25 min", exercises:[
+          { title:"G maior — posição 1 (casa 3)", desc:"Mesma digitação da A maior mas 2 casas abaixo. O CAGED aparece aqui: você não precisa rememorizar tudo, só transporte.", tab: svgGMaj(), checks:["G maior posição 1 executada","Entendeu que é a mesma digitação transposta","Tocou uma melodia simples em G"] },
+          { title:"D maior — posição 1 (casa 10)", desc:"D maior soa frequentemente nas músicas do Mayer. 'Stop This Train' é em D. Posição 1 na casa 10.", checks:["D maior posição 1 executada","Tentou improvisar em D maior"] }
+        ]},
+        { type:"app", label:"Aplicação em G e D", icon:"🎵", time:"7 min", exercises:[
+          { title:"Progressão G-D-Em-C — improvisar em G maior", desc:"Progressão clássica do rock. Improvise usando G maior. Identifique onde cada acorde aparece na escala.", checks:["Improvisou sobre G-D-Em-C","Reconheceu as notas de cada acorde"] }
+        ]}
+      ]},
+      { day:"Qua", label:"Revisão + fraseado melódico", duration:45, blocks:[
+        { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+          { title:"Sequência livre de aquecimento", checks:["Aquecimento completo"] }
+        ]},
+        { type:"scale", label:"Revisão do módulo 2", icon:"🗺️", time:"15 min", exercises:[
+          { title:"5 posições de A maior + G e D maior", desc:"Uma volta por cada tonalidade. Foco na musicalidade, não na velocidade.", checks:["A maior 5 posições ✓","G maior ✓","D maior ✓"] }
+        ]},
+        { type:"app", label:"Performance melódica", icon:"🎵", time:"17 min", exercises:[
+          { title:"Gravar solo em A maior — só notas da maior, zero pentatônica", desc:"Backing blues-rock em A. Evite a pentatônica intencionalmente. Force-se a usar as notas extras da maior. É desconfortável — e é exatamente isso que expande o vocabulário.", checks:["Solo gravado","Evitou pentatônica","Usou terças em algum momento","Identificou o que soou bem"] }
+        ]}
+      ]}
+    ]
+  },
+
+  { mod:3, title:"Estudos melódicos — fraseado e articulação", goal:"Fazer cada nota dizer algo. O Mayer é famoso por isso: cada nota tem intenção, articulação e dinâmica",
+    days:[
+      { day:"Qui", label:"Articulação: hammer, pull e slide", duration:45, blocks:[
+        { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+          { title:"Legato intensivo — pentatônica sem plectar", desc:"Am pentatônica posição 1. Plectre só a primeira nota de cada corda. O resto é hammer-on e pull-off. Mayer usa muito isso.", checks:["Todas as notas audíveis sem plectar","Fluxo contínuo"] }
+        ]},
+        { type:"lick", label:"Articulação técnica", icon:"🎸", time:"25 min", exercises:[
+          { title:"Hammer-on de força — nota que soa como plectrada", desc:"Hammer-on na 2ª corda entre casa 5 e 7 em Am. A nota do hammer deve soar tão forte quanto uma nota plectrada. Se não soa, bata mais forte e mais próximo do traste.", tab: svgHammer(), checks:["Hammer-on soa tão forte quanto nota plectrada","Consegue fazer hammer-on a partir de corda solta","Aplicou numa frase musical"] },
+          { title:"Pull-off com articulação", desc:"Pull-off deve 'arranhar' a corda levemente ao sacar o dedo. Se você simplesmente tirar o dedo, não soa. Pratique pull-off da casa 7 para a 5 na corda 2.", tab: svgPull(), checks:["Pull-off articulado e audível","Nota de destino soa clara","Sequência hammer → pull-off contínua"] },
+          { title:"Slide expressivo", desc:"Slide de meio tom e de tom inteiro. O slide tem velocidade — rápido soa agressivo, lento soa expressivo. Mayer usa slides longos e suaves como suspiros.", checks:["Slide rápido e slide lento testados","Slide com vibrato no destino","Aplicado numa frase de Am"] }
+        ]},
+        { type:"app", label:"Frase articulada", icon:"🎵", time:"7 min", exercises:[
+          { title:"Frase de 4 compassos usando as 3 articulações", desc:"Compose uma frase usando hammer-on, pull-off e slide. Cada um pelo menos uma vez.", checks:["Frase de 4c criada","Usou as 3 articulações","Soou musical"] }
+        ]}
+      ]},
+      { day:"Sex", label:"Vibrato — a identidade do guitarrista", duration:45, blocks:[
+        { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+          { title:"Bends de calibração", desc:"Bend de tom inteiro na corda 2, casa 7 (Am). Use o afinador para checar: você deve chegar exatamente na nota da casa 9. Se não chegar, está underbending.", checks:["Bend de tom afinado no afinador","Bend de meio tom afinado"] }
+        ]},
+        { type:"lick", label:"Vibrato estilo Mayer", icon:"🎸", time:"27 min", exercises:[
+          { title:"Wrist vibrato — o vibrato do Mayer", desc:"O vibrato do Mayer vem do pulso, não dos dedos. O pulso gira levemente para frente e para trás, fazendo a corda oscilar. Mantenha o polegar atrás do braço como âncora. Comece lento e regular.", checks:["Vibrato vindo do pulso (não dos dedos)","Oscilação regular e consistente","Consegue manter por 4 tempos sem irregularidade"] },
+          { title:"Velocidade e largura do vibrato", desc:"Vibrato estreito e rápido = nervoso, ansioso (às vezes Mayer usa no início de uma frase). Vibrato largo e lento = vocal, expressivo (no final de frases longas). Pratique os dois.", checks:["Vibrato estreito/rápido executado","Vibrato largo/lento executado","Aplicou em contexto musical"] },
+          { title:"Bend + vibrato", desc:"Bend de tom inteiro → chegue ao topo → aplique vibrato no topo do bend. Este é o gesto mais expressivo do Mayer. Segure o bend e faça o pulso oscilar.", tab: svgBendVib(), checks:["Bend afinado","Vibrato no topo do bend","Consegue manter o bend + vibrato por 4 tempos"] }
+        ]},
+        { type:"app", label:"Solo expressivo", icon:"🎵", time:"5 min", exercises:[
+          { title:"Solo de 'Gravity' — foco no vibrato", desc:"Ouça 'Gravity' do Mayer e tente reproduzir só as frases longas com vibrato. O solo é relativamente simples — o que o torna poderoso é o vibrato.", checks:["Tentou reproduzir o vibrato do Mayer","Gravou e comparou"] }
+        ]}
+      ]},
+      { day:"Seg", label:"Dinâmica e silence como ferramenta", duration:45, blocks:[
+        { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+          { title:"Escala maior em 3 dinâmicas", desc:"A maior posição 1: ff, mf e p. Mesmo tempo, só muda a força. Treina controle de toque.", checks:["3 dinâmicas audíveis e distintas"] }
+        ]},
+        { type:"lick", label:"Phrasing e dinâmica", icon:"🎸", time:"25 min", exercises:[
+          { title:"Call & response — pergunta e resposta", desc:"Frase 'pergunta': 2 compassos, termina em nota instável (2ª ou 7ª). Silêncio: 1 compasso. Frase 'resposta': 2 compassos, resolve na tônica. Este é o coração do phrasing do Mayer.", checks:["Frase pergunta criada","Silêncio usado intencionalmente","Frase resposta resolve na tônica"] },
+          { title:"Crescendo numa frase", desc:"Começa suave (perto do captador neck, toque leve) e vai aumentando até o pico. Como uma onda. Mayer constrói intensidade ao longo de um solo inteiro, não só numa frase.", checks:["Crescendo audível","Pico na nota mais alta da frase"] }
+        ]},
+        { type:"app", label:"BB King challenge", icon:"🎵", time:"7 min", exercises:[
+          { title:"Solo com máximo 10 notas por compasso", desc:"Backing blues em Am. Regra: máximo 10 notas por compasso. Force o silêncio. O objetivo é fazer cada nota contar.", checks:["Regra cumprida","Soou mais musical com menos notas?","Respondeu honestamente"] }
+        ]}
+      ]},
+      { day:"Ter", label:"Target notes — notas que resolvem", duration:45, blocks:[
+        { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+          { title:"Arpejos de Am e G no aquecimento", desc:"Arpejo de Am (casa 5) e G (casa 3) alternados. Aquece enquanto já treina harmonia.", checks:["Arpejos limpos"] }
+        ]},
+        { type:"lick", label:"Target notes", icon:"🎸", time:"25 min", exercises:[
+          { title:"O que são target notes", desc:"Target notes são as notas que 'resolvem' uma frase — geralmente a 3ª, 5ª ou 1ª do acorde. Quando você pousa numa target note no tempo forte, parece que você sabe exatamente o que está fazendo.", tab: svgTarget(), checks:["3ª do Am identificada e usada como target","5ª do Am identificada e usada como target","Solo criado chegando em target notes nos tempos fortes"] },
+          { title:"Target note no ii-V-I", desc:"Progressão Bm7-E7-A. Target note: 3ª do Bm (Ré), 3ª do E7 (Sol#), 1ª do A. Conecte-as em um solo.", checks:["3ª de cada acorde identificada","Solo conectando as target notes","Soou harmônico"] }
+        ]},
+        { type:"app", label:"Solo com consciência de target notes", icon:"🎵", time:"7 min", exercises:[
+          { title:"Solo sobre Am-G-C-D chegando em target notes", desc:"Antes de improvisar, anote quais são as target notes de cada acorde. Depois improvise chegando nelas.", checks:["Target notes mapeadas antes","Solo executado com consciência harmônica"] }
+        ]}
+      ]},
+      { day:"Qua", label:"Revisão + mini-solo completo", duration:45, blocks:[
+        { type:"warm", label:"Aquecimento", icon:"🤝", time:"8 min", exercises:[
+          { title:"Aquecimento do módulo 3", desc:"Legato, vibrato, bend. 8 minutos fluindo.", checks:["Aquecimento completo"] }
+        ]},
+        { type:"scale", label:"Revisão", icon:"🗺️", time:"10 min", exercises:[
+          { title:"Checklist módulo 3", desc:"1) Hammer/pull articulados? 2) Vibrato consistente? 3) Dinâmica variando? 4) Target notes conscientemente?", checks:["Articulação ✓","Vibrato ✓","Dinâmica ✓","Target notes ✓"] }
+        ]},
+        { type:"app", label:"Mini-solo completo", icon:"🎵", time:"22 min", exercises:[
+          { title:"Solo de 2 minutos: expressão total", desc:"Backing blues-rock em Am. 2 minutos. Use tudo: articulação, vibrato, dinâmica, silêncio, target notes. Grave. Este solo vai mostrar quem você é como guitarrista agora.", checks:["Usou pelo menos 3 técnicas de articulação","Vibrato em notas longas","Silêncio intencional em pelo menos 2 momentos","Target notes em mudanças de acorde","Gravação salva"] }
+        ]}
+      ]}
+    ]
+  },
+];
+
+// Módulos 4-18 com estrutura completa
+const MAYER_TITLES = {
+  4:"Chord tones & arpejos CAGED",5:"Campo harmônico — I IV V e ii V I",
+  6:"Modo Dórico — o sabor blues-rock",7:"Modo Mixolídio — dominante e rock",
+  8:"Double stops & chord-melody básico",9:"Pentatônica maior + mistura maior/menor",
+  10:"Escalas menores e expansão modal",11:"CAGED completo — 5 formas no braço",
+  12:"Solos horizontais — braço inteiro",13:"Ritmo intermediário & groove",
+  14:"Improvisação sobre chord changes",15:"Thumb chords & fingerstyle Mayer",
+  16:"Licks estilo Mateus Asato",17:"Integração: técnica + harmonia + expressão",
+  18:"Performance final & próximos passos"
+};
+
+for(let m=4; m<=18; m++){
+  const days=[
+    {day:"Qui",label:"Técnica + conceito central",duration:45,blocks:[
+      {type:"warm",label:"Aquecimento",icon:"🤝",time:"8 min",exercises:[{title:"Aquecimento padrão",desc:"Cromático + legato + vibrato. 8 minutos.",checks:["Aquecimento completo"]}]},
+      {type:"scale",label:"Conceito do módulo",icon:"🗺️",time:"22 min",exercises:[{title:`Módulo ${m} — ${MAYER_TITLES[m]}`,desc:`Foco desta sessão: ${MAYER_TITLES[m]}. Pesquise 1 referência do Mayer/SRV/Asato, aprenda 1 lick ou conceito, analise, aplique.`,checks:["Conceito estudado","Lick ou ideia praticada","Aplicação musical feita"]}]},
+      {type:"app",label:"Jam livre",icon:"🎵",time:"10 min",exercises:[{title:"Backing track",desc:"Aplique o conceito do módulo numa jam de 10 minutos.",checks:["Jam completada","Usou o conceito do módulo"]}]}
+    ]},
+    {day:"Sex",label:"Vocabulário & licks",duration:45,blocks:[
+      {type:"warm",label:"Aquecimento",icon:"🤝",time:"8 min",exercises:[{title:"Aquecimento livre",checks:["Completado"]}]},
+      {type:"lick",label:"Novos licks",icon:"🎸",time:"25 min",exercises:[{title:"2 licks do módulo",desc:`Aprenda 2 licks relacionados a: ${MAYER_TITLES[m]}. Fonte: YouTube (busque 'John Mayer ${MAYER_TITLES[m]} lick'), Songsterr, ou decifre por ouvido.`,checks:["Lick 1 aprendido e analisado","Lick 2 aprendido e analisado","Aplicados musicalmente"]}]},
+      {type:"app",label:"Integração",icon:"🎵",time:"7 min",exercises:[{title:"Licks num contexto musical",checks:["Licks integrados naturalmente"]}]}
+    ]},
+    {day:"Seg",label:"Harmonia aplicada",duration:45,blocks:[
+      {type:"warm",label:"Aquecimento",icon:"🤝",time:"8 min",exercises:[{title:"Aquecimento técnico",checks:["Completado"]}]},
+      {type:"theory",label:"Harmonia do módulo",icon:"📖",time:"20 min",exercises:[{title:"Conceito harmônico",desc:`Como a harmonia do módulo ${m} se conecta ao estilo Mayer? Que progressões usam este conceito? Anote.`,note:true,checks:["Teoria estudada","Aplicada no braço"]}]},
+      {type:"app",label:"Solo harmônico",icon:"🎵",time:"12 min",exercises:[{title:"Solo com consciência harmônica",desc:"Improvise com atenção às mudanças de acorde.",checks:["Seguiu as mudanças de acorde"]}]}
+    ]},
+    {day:"Ter",label:"Decifrar por ouvido",duration:45,blocks:[
+      {type:"warm",label:"Aquecimento",icon:"🤝",time:"8 min",exercises:[{title:"Aquecimento padrão",checks:["Completado"]}]},
+      {type:"lick",label:"Ear training",icon:"🎸",time:"25 min",exercises:[{title:"Decifrar 1 lick do Mayer por ouvido",desc:"Escolha uma música do Mayer relacionada ao módulo. Tente decifrar 4 compassos por ouvido, sem tab. Esta é a habilidade mais transformadora.",checks:["Tentou por ouvido primeiro","Reproduziu (mesmo que parcialmente)","Analisou as técnicas usadas"]}]},
+      {type:"app",label:"Aplicação",icon:"🎵",time:"7 min",exercises:[{title:"Integrar o que decifrou",checks:["Integrado no vocabulário"]}]}
+    ]},
+    {day:"Qua",label:"Revisão + gravação",duration:45,blocks:[
+      {type:"warm",label:"Aquecimento",icon:"🤝",time:"8 min",exercises:[{title:"Aquecimento completo",checks:["Completado"]}]},
+      {type:"scale",label:"Revisão",icon:"🗺️",time:"10 min",exercises:[{title:"Pontos fracos da semana",desc:"O que ficou preso? Dedique esses 10 minutos exatamente nisso.",checks:["Revisão focada feita"]}]},
+      {type:"app",label:"Gravação semanal",icon:"🎵",time:"22 min",exercises:[{title:"Solo de 2 minutos — gravação de referência",desc:"Backing track. Grave. Ouça. Anote 1 coisa boa e 1 a melhorar.",checks:["Gravação feita","Análise honesta feita","Foco da próxima semana definido"]}]}
+    ]}
+  ];
+  MAYER_MODULES.push({mod:m,title:MAYER_TITLES[m],goal:"",days});
+}
+
+// ─── CURSO ATUAL ─────────────────────────────────────────────────────────────
+
+let currentCourse = 0; // 0 = CAGED/Improv, 1 = Mayer Method
+let currentMod = 1;
+
+const COURSE2_PHASES = [
+  {label:"Técnica & Escalas",mods:[1,2,3,4,5,6]},
+  {label:"Modos & Harmonia",mods:[7,8,9,10,11,12]},
+  {label:"Expressão & Estilo",mods:[13,14,15,16,17,18]},
+];
+
+function setCourse(n){
+  currentCourse = n;
+  document.querySelectorAll('.course-sel-btn').forEach((b,i)=>b.classList.toggle('active',i===n));
+  if(n===0){
+    renderCourse1Nav();
+    setPhase(state.phase||0);
+  } else {
+    renderCourse2Nav();
+    setMod(1);
+  }
+}
+
+function renderCourse1Nav(){
+  document.getElementById('phase-nav-label').textContent = 'Fases';
+  document.getElementById('phase-nav-btns').innerHTML = `
+    <button class="phase-btn active" onclick="setPhase(0)" data-p="0"><span class="pb-num">FASE 1 · SEM 1–5</span>Fundação do braço</button>
+    <button class="phase-btn" onclick="setPhase(1)" data-p="1"><span class="pb-num">FASE 2 · SEM 6–10</span>Braço inteiro</button>
+    <button class="phase-btn" onclick="setPhase(2)" data-p="2"><span class="pb-num">FASE 3 · SEM 11–15</span>Expressão & estilo</button>
+    <button class="phase-btn" onclick="setPhase(3)" data-p="3"><span class="pb-num">FASE 4 · SEM 16–20</span>Síntese & domínio</button>`;
+  document.querySelectorAll('#phase-nav-btns .phase-btn').forEach(b=>b.classList.toggle('active',+b.dataset.p===(state.phase||0)));
+  document.getElementById('week-tabs').style.display='';
+  document.getElementById('day-selector').style.display='';
+}
+
+function renderCourse2Nav(){
+  document.getElementById('phase-nav-label').textContent = 'Módulos';
+  let html = '';
+  COURSE2_PHASES.forEach((ph,pi)=>{
+    html += `<div style="font-size:9px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin:10px 0 5px;padding-left:2px;">${ph.label}</div>`;
+    ph.mods.forEach(m=>{
+      const mod = MAYER_MODULES.find(x=>x.mod===m);
+      html += `<button class="phase-btn${m===currentMod?' active':''}" onclick="setMod(${m})" data-m="${m}">
+        <span class="pb-num">MÓDULO ${m}</span>${mod?mod.title:''}
+      </button>`;
+    });
+  });
+  document.getElementById('phase-nav-btns').innerHTML = html;
+  document.getElementById('week-tabs').style.display='none';
+}
+
+function setMod(m){
+  currentMod = m;
+  curDay = 0;
+  document.querySelectorAll('#phase-nav-btns .phase-btn').forEach(b=>b.classList.toggle('active',+b.dataset.m===m));
+  const mod = MAYER_MODULES.find(x=>x.mod===m);
+  if(!mod) return;
+  document.getElementById('main-title').textContent = `Módulo ${m} — ${mod.title}`;
+  document.getElementById('main-sub').textContent = mod.goal || 'Selecione um dia para começar';
+  renderMod2DaySelector(mod);
+  renderMod2Session(mod, 0);
+}
+
+function renderMod2DaySelector(mod){
+  let html = '';
+  mod.days.forEach((d,i)=>{
+    const key = `c2_m${mod.mod}d${d.day}`;
+    const done = state.done[key];
+    html += `<button class="week-tab${i===curDay?' active':''}${done?' done':''}" onclick="selectMod2Day(${i})">${d.day}${done?' ✓':''}</button>`;
+  });
+  document.getElementById('day-selector').style.display = 'flex';
+  document.getElementById('day-selector').innerHTML = html;
+}
+
+function selectMod2Day(i){
+  curDay = i;
+  document.querySelectorAll('#day-selector .week-tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  const mod = MAYER_MODULES.find(x=>x.mod===currentMod);
+  if(mod) renderMod2Session(mod, i);
+}
+
+function renderMod2Session(mod, dayIdx){
+  const day = mod.days[dayIdx];
+  if(!day){ document.getElementById('session-content').innerHTML='<div class="empty"><div class="empty-icon">🎸</div>Selecione um dia</div>'; return; }
+  const dayKey = `c2_m${mod.mod}d${day.day}`;
+  const isDone = state.done[dayKey];
+
+  const totalEx = day.blocks.reduce((a,b)=>a+b.exercises.reduce((c,e)=>c+(e.checks||[]).length,0),0);
+  const doneEx  = day.blocks.reduce((a,b)=>a+b.exercises.reduce((c,e)=>c+(e.checks||[]).filter((_,ci)=>state.checks[`${dayKey}_${b.label}_${e.title}_${ci}`]).length,0),0);
+  const pct = totalEx ? Math.round(doneEx/totalEx*100) : 0;
+
+  document.getElementById('main-sub').textContent = `${mod.title} · ${day.label}`;
+
+  let html = `
+    <div class="session-header">
+      <div>
+        <div class="session-title">${day.label}</div>
+        <div class="session-meta">
+          <span class="badge badge-accent">⏱ ${day.duration} min</span>
+          <span class="badge badge-gray">${doneEx}/${totalEx} exercícios</span>
+          ${isDone?'<span class="badge badge-green">✓ Dia concluído</span>':''}
+        </div>
+        <div class="progress-bar" style="width:240px;margin-top:10px;"><div class="progress-fill" style="width:${pct}%;"></div></div>
+      </div>
+      <button class="complete-btn${isDone?' done':''}" onclick="markMod2Done('${dayKey}')">
+        ${isDone?'✓ Concluído':'Marcar dia como feito'}
+      </button>
+    </div>
+    <div class="blocks">`;
+
+  day.blocks.forEach((block,bi)=>{
+    const blockDone = block.exercises.reduce((c,e)=>c+(e.checks||[]).filter((_,ci)=>state.checks[`${dayKey}_${block.label}_${e.title}_${ci}`]).length,0);
+    const blockTotal = block.exercises.reduce((c,e)=>c+(e.checks||[]).length,0);
+    html += `<div class="block open" id="block2-${bi}">
+      <div class="block-header" onclick="toggleBlock2(${bi})">
+        <div class="block-icon block-icon-${block.type}">${block.icon}</div>
+        <span style="font-size:14px;font-weight:500;color:var(--text)">${block.label}</span>
+        <span class="block-progress">${blockDone}/${blockTotal}</span>
+        <span class="block-time">${block.time}</span>
+        <span class="block-chevron">▾</span>
+      </div>
+      <div class="block-body">`;
+
+    block.exercises.forEach((ex,ei)=>{
+      if(ei>0) html += `<hr class="ex-divider">`;
+      const chatId = `c2chat-${bi}-${ei}`;
+      const ytQ = encodeURIComponent(`guitar ${ex.title} John Mayer lesson`);
+      const exCtx = JSON.stringify({title:ex.title,desc:ex.desc||'',week:`Módulo ${mod.mod}`,day:day.label,block:block.label}).replace(/"/g,'&quot;');
+
+      html += `<div class="exercise">
+        <div class="ex-title">${ex.title}</div>
+        ${ex.desc?`<div class="ex-desc">${ex.desc}</div>`:''}`;
+      if(ex.tab) html += `<div class="tab-container"><div class="tab-header"><span>TABLATURA</span></div><div class="tab-body">${ex.tab}</div></div>`;
+
+      if(ex.checks?.length){
+        html += `<div class="checklist">`;
+        ex.checks.forEach((c,ci)=>{
+          const ck = `${dayKey}_${block.label}_${ex.title}_${ci}`;
+          const checked = state.checks[ck];
+          html += `<div class="check-item${checked?' checked':''}" onclick="toggleCheck('${ck}')">
+            <div class="check-box"><span class="check-mark">✓</span></div>
+            <span class="check-text">${c}</span></div>`;
+        });
+        html += `</div>`;
+      }
+      if(ex.note){
+        const nk = `${dayKey}_note_${ei}`;
+        html += `<div style="margin-top:12px;"><div class="notes-label">Anotações</div>
+          <textarea class="notes-area" placeholder="Observações..." oninput="saveNote('${nk}',this.value)">${state.notes[nk]||''}</textarea></div>`;
+      }
+      html += `<div class="ex-actions">
+        <button class="ex-action-btn chat-btn" onclick="toggleExChat('${chatId}','${exCtx}')">💬 Perguntar / adaptar</button>
+        <a class="ex-action-btn yt-btn" href="https://www.youtube.com/results?search_query=${ytQ}" target="_blank">▶ Ver no YouTube</a>
+      </div>
+      <div class="ex-chat" id="${chatId}">
+        <div class="ex-chat-header"><span>CLAUDE · ${ex.title.substring(0,30)}</span><span class="ex-chat-close" onclick="toggleExChat('${chatId}','${exCtx}')">×</span></div>
+        <div class="quick-replies">
+          <button class="quick-reply" onclick="sendQuick('${chatId}','${exCtx}','Não entendi o que é pra fazer')">Não entendi</button>
+          <button class="quick-reply" onclick="sendQuick('${chatId}','${exCtx}','Esse exercício está muito fácil, me dá uma versão mais difícil')">Tá fácil</button>
+          <button class="quick-reply" onclick="sendQuick('${chatId}','${exCtx}','Estou travando nesse exercício. O que pode estar errado?')">Estou travando</button>
+          <button class="quick-reply" onclick="sendQuick('${chatId}','${exCtx}','Como o John Mayer usaria isso num solo?')">Como Mayer usaria?</button>
+        </div>
+        <div class="ex-chat-messages" id="${chatId}-msgs"></div>
+        <div class="ex-chat-input-row">
+          <input class="ex-chat-input" id="${chatId}-input" placeholder="Pergunte sobre este exercício..." onkeydown="if(event.key==='Enter')sendChat('${chatId}','${exCtx}')">
+          <button class="ex-chat-send" id="${chatId}-send" onclick="sendChat('${chatId}','${exCtx}')">Enviar</button>
+        </div>
+      </div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+
+  html += `</div>`;
+  document.getElementById('session-content').innerHTML = html;
+}
+
+function toggleBlock2(i){
+  const b = document.getElementById('block2-'+i);
+  if(b) b.classList.toggle('open');
+}
+
+function markMod2Done(key){
+  const d = new Date(); const dk = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  state.done[key] = !state.done[key];
+  if(state.done[key]) state.done[dk] = true;
+  save(); updateStats();
+  const mod = MAYER_MODULES.find(x=>x.mod===currentMod);
+  if(mod) renderMod2DaySelector(mod);
+  const btn = document.querySelector('.complete-btn');
+  if(btn){ btn.classList.toggle('done',state.done[key]); btn.textContent = state.done[key]?'✓ Concluído':'Marcar dia como feito'; }
+  if(state.done[key]) showToast('🔥 Dia concluído!','green');
+  else showToast('Dia desmarcado');
+  buildMiniCal();
+}
+
+// SVGs do Curso 2
+function svgAlt(){ return makeSVGTab("Alternância down-up",[],[{string:0,fret:'↓',col:0,technique:'D'},{string:0,fret:'↑',col:1,technique:'U'},{string:0,fret:'↓',col:2,technique:'D'},{string:0,fret:'↑',col:3,technique:'U'}]); }
+function svgArpAlt(){ return makeSVGTab("Arpejo Am com alternância",[],[{string:5,fret:'5',col:0,technique:'D'},{string:4,fret:'7',col:1,technique:'U'},{string:3,fret:'7',col:2,technique:'D'},{string:2,fret:'6',col:3,technique:'U'},{string:1,fret:'5',col:4,technique:'D'},{string:0,fret:'5',col:5,technique:'U'}]); }
+function svgSpider(){ return makeSVGTab("Spider exercise",[],[{string:5,fret:'5',col:0,technique:'1'},{string:4,fret:'6',col:0,technique:'2'},{string:3,fret:'7',col:0,technique:'3'},{string:2,fret:'8',col:0,technique:'4'},{string:5,fret:'6',col:1},{string:4,fret:'7',col:1},{string:3,fret:'8',col:1},{string:2,fret:'9',col:1}]); }
+function svgAMaj(){ return makeSVGTab("A maior — coordenação",[],[{string:5,fret:'5',col:0,technique:'R'},{string:5,fret:'7',col:0},{string:4,fret:'4',col:0},{string:4,fret:'6',col:1},{string:4,fret:'7',col:1},{string:3,fret:'4',col:1},{string:3,fret:'6',col:2},{string:2,fret:'4',col:2},{string:2,fret:'6',col:2}]); }
+function svgAMaj1(){ return makeSVGTab("A maior posição 1 (casa 5)",[],[{string:5,fret:'5',col:0,technique:'R'},{string:5,fret:'7',col:0},{string:4,fret:'4',col:0},{string:4,fret:'6',col:0},{string:4,fret:'7',col:0},{string:3,fret:'4',col:1},{string:3,fret:'6',col:1},{string:2,fret:'4',col:1},{string:2,fret:'6',col:1},{string:1,fret:'5',col:2},{string:1,fret:'7',col:2},{string:0,fret:'5',col:2},{string:0,fret:'7',col:2}]); }
+function svgAMaj2(){ return makeSVGTab("A maior posição 2 (casa 7)",[],[{string:5,fret:'7',col:0},{string:5,fret:'9',col:0},{string:4,fret:'7',col:0},{string:4,fret:'9',col:0},{string:3,fret:'6',col:1},{string:3,fret:'9',col:1},{string:2,fret:'6',col:1},{string:2,fret:'9',col:1},{string:1,fret:'7',col:2},{string:1,fret:'9',col:2},{string:0,fret:'7',col:2},{string:0,fret:'9',col:2}]); }
+function svgAMaj345(){ return makeSVGTab("A maior posições 3-4-5",[],[{string:5,fret:'9',col:0,technique:'P3'},{string:5,fret:'11',col:0},{string:4,fret:'9',col:0},{string:4,fret:'11',col:0},{string:5,fret:'12',col:1,technique:'P4'},{string:5,fret:'14',col:1},{string:4,fret:'12',col:1},{string:4,fret:'14',col:1},{string:5,fret:'14',col:2,technique:'P5'},{string:5,fret:'16',col:2},{string:4,fret:'14',col:2}]); }
+function svgGMaj(){ return makeSVGTab("G maior posição 1 (casa 3)",[],[{string:5,fret:'3',col:0,technique:'R'},{string:5,fret:'5',col:0},{string:4,fret:'2',col:0},{string:4,fret:'4',col:0},{string:4,fret:'5',col:0},{string:3,fret:'2',col:1},{string:3,fret:'4',col:1},{string:2,fret:'3',col:1},{string:2,fret:'5',col:1}]); }
+function svgTerças(){ return makeSVGTab("Terças na escala — A maior",[],[{string:5,fret:'5',col:0},{string:4,fret:'6',col:0},{string:5,fret:'7',col:1},{string:4,fret:'7',col:1},{string:4,fret:'4',col:2},{string:3,fret:'4',col:2},{string:4,fret:'6',col:3},{string:3,fret:'6',col:3},{string:4,fret:'7',col:4},{string:3,fret:'7',col:4}]); }
+function svgHammer(){ return makeSVGTab("Hammer-on — Am posição 1",[],[{string:1,fret:'5',col:0},{string:1,fret:'7',col:0,technique:'h'},{string:2,fret:'5',col:1},{string:2,fret:'7',col:1,technique:'h'},{string:0,fret:'5',col:2},{string:0,fret:'8',col:2,technique:'h'}]); }
+function svgPull(){ return makeSVGTab("Pull-off — corda 2",[],[{string:1,fret:'7',col:0,technique:'p'},{string:1,fret:'5',col:0},{string:1,fret:'8',col:1,technique:'p'},{string:1,fret:'5',col:1},{string:2,fret:'7',col:2,technique:'p'},{string:2,fret:'5',col:2}]); }
+function svgBendVib(){ return makeSVGTab("Bend + vibrato",[],[{string:1,fret:'7',col:0,technique:'b(9)'},{string:1,fret:'9',col:1,technique:'vib~~~'},{string:2,fret:'7',col:2,technique:'b(9)'},{string:2,fret:'9',col:3,technique:'vib~~~'}]); }
+function svgTarget(){ return makeSVGTab("Target notes — Am",[],[{string:2,fret:'5',col:0,technique:'R(A)'},{string:2,fret:'9',col:1,technique:'3ª(C)'},{string:3,fret:'7',col:2,technique:'5ª(E)'},{string:2,fret:'8',col:3,technique:'b7(G)'}]); }
+
+// ─── DAILY BOX ───────────────────────────────────────────────────────────────
+
+const DAILY_EXERCISES = [
+  // Grupo 1: Cromático / aquecimento
+  { id:'crom1', name:"Cromático 1-2-3-4", tag:"aquecimento · 60–80 bpm",
+    desc:"Dedos 1-2-3-4 em todas as 6 cordas, casas 5-8. Pressão mínima, notas limpas. Alterne a ordem: 1-2-3-4, 1-3-2-4, 4-3-2-1.", rotate:4 },
+  { id:'crom2', name:"Cromático em grupos de 3", tag:"aquecimento · 80 bpm",
+    desc:"1-2-3, 2-3-4, 3-4-1, 4-1-2 em sequência por todas as cordas. Agrupa os dedos de formas incomuns.", rotate:4 },
+  { id:'crom3', name:"Spider exercise", tag:"independência · 70 bpm",
+    desc:"Dedo 1 na corda 6, dedo 2 na 5, dedo 3 na 4, dedo 4 na 3. Mova só um dedo de cada vez para a próxima casa.", rotate:4 },
+
+  // Grupo 2: Palheta / mão direita
+  { id:'alt1', name:"Alternância em 6 cordas", tag:"mão direita · 90 bpm",
+    desc:"Down-up em cada corda, descendo (1→6) e subindo (6→1) sem parar. Volume igual no down e no up.", rotate:3 },
+  { id:'alt2', name:"Skipping de cordas", tag:"mão direita · 80 bpm",
+    desc:"Alterne palheta pulando uma corda: 1-3, 2-4, 3-5, 4-6. Treina precisão da mão direita.", rotate:3 },
+
+  // Grupo 3: Legato
+  { id:'leg1', name:"Pentatônica só em legato", tag:"legato · Am pos. 1",
+    desc:"Am pentatônica posição 1. Plectre só a primeira nota de cada corda. Hammer-ons subindo, pull-offs descendo. Todas as notas devem soar igual.", rotate:3 },
+  { id:'leg2', name:"Trilo 1-3 e 2-4", tag:"independência · 1 min cada",
+    desc:"Trilo contínuo entre dedos 1 e 3 na corda 2, casa 5 e 7. Depois 2 e 4. 30 segundos cada. Notas iguais em volume.", rotate:3 },
+
+  // Grupo 4: Vibrato / bend
+  { id:'vib1', name:"Vibrato de calibração", tag:"expressão · wrist vibrato",
+    desc:"Corda 2, casa 7 (Am). Vibrato de pulso por 8 tempos: estreito e rápido → largo e lento → escolha um e mantenha regular.", rotate:2 },
+  { id:'vib2', name:"Bend afinado", tag:"expressão · usar afinador",
+    desc:"Bend de tom inteiro: corda 2 casa 7 → deve afinar como a casa 9. Use o afinador para checar. 5 bends, todos afinados.", rotate:2 },
+  { id:'vib3', name:"Bend + vibrato", tag:"expressão · o gesto do Mayer",
+    desc:"Bend de tom inteiro → segure no topo → aplique vibrato de pulso. Segure por 4 tempos com vibrato estável. 3 repetições.", rotate:2 },
+
+  // Grupo 5: Escala / mapa do braço
+  { id:'esc1', name:"Pentatônica menor — 5 posições", tag:"braço · Am",
+    desc:"As 5 posições da pentatônica menor em Am, sequencialmente pelo braço. Sem parar entre posições.", rotate:5 },
+  { id:'esc2', name:"Maior — 2 posições no tom do dia", tag:"braço · escala maior",
+    desc:"Escolha uma tonalidade. Toque a posição 1 e 2 da escala maior, conectadas. Identifique as notas em voz alta.", rotate:5 },
+  { id:'esc3', name:"Dórico vs. pentatônica", tag:"braço · sonoridade",
+    desc:"Am pentatônica posição 1. Agora adicione a 6ª maior (F# em Am). Ouça a diferença. Improvise 2 frases com cada uma.", rotate:5 },
+
+  // Grupo 6: Acorde / harmonia
+  { id:'acc1', name:"CAGED — 5 formas de A", tag:"harmonia · braço todo",
+    desc:"As 5 formas do acorde de A (E, A, G, C, D) subindo pelo braço, sem parar. Localiza a raiz em cada forma.", rotate:6 },
+  { id:'acc2', name:"Inversões de tríade", tag:"harmonia · vozes",
+    desc:"Tríade de A maior nas 3 inversões na corda 1-2-3: fundamental (5-5-6), 1ª inversão (5-6-6), 2ª inversão (5-7-7).", rotate:6 },
+  { id:'acc3', name:"ii-V-I em A", tag:"harmonia · progressão",
+    desc:"Bm7 (forma A, casa 2) → E7 (forma E, casa 0 ou 7) → Amaj7 (forma A, casa 0 ou 12). Toque suave e ouça as resoluções.", rotate:6 },
+
+  // Grupo 7: Ouvido
+  { id:'ear1', name:"Cantar as notas da escala", tag:"ouvido · solfejo relativo",
+    desc:"Toque Am pentatônica e cante cada nota enquanto toca. Não precisa ser perfeito — o objetivo é conectar o ouvido à mão.", rotate:7 },
+  { id:'ear2', name:"Decifrar 4 compassos por ouvido", tag:"ouvido · transcição",
+    desc:"Abra qualquer música do Mayer, SRV ou Asato. Tente decifrar os primeiros 4 compassos por ouvido. Sem tab.", rotate:7 },
+];
+
+// Seleciona 6 exercícios do dia baseado na data (rotação determinística)
+function getDailyExercises(){
+  const d = new Date();
+  const seed = d.getFullYear() * 10000 + (d.getMonth()+1) * 100 + d.getDate();
+  // Um exercício de cada grupo (1-7), rotacionando dentro de cada grupo
+  const groups = {};
+  DAILY_EXERCISES.forEach(ex => {
+    if(!groups[ex.rotate]) groups[ex.rotate] = [];
+    groups[ex.rotate].push(ex);
+  });
+  const selected = [];
+  // pega um por grupo, rotacionando por dia
+  Object.keys(groups).sort().forEach((g,gi) => {
+    const arr = groups[g];
+    const idx = (seed + gi * 7) % arr.length;
+    selected.push(arr[idx]);
+  });
+  // retorna 6 (remove ear training em dias ímpares para variar)
+  return selected.slice(0, 6);
+}
+
+const daily = {
+  dur: 7 * 60,       // segundos
+  durMin: 7,
+  running: false,
+  remaining: 7 * 60,
+  timerId: null,
+  exercises: [],
+};
+
+function todayKey(){ const d=new Date(); return `daily_${d.getFullYear()}_${d.getMonth()}_${d.getDate()}`; }
+
+function initDailyBox(){
+  daily.exercises = getDailyExercises();
+  setDailyDur(7);
+  renderDailyExercises();
+  renderDailyStreakDots();
+  const dk = todayKey();
+  if(state.done[dk]){
+    document.getElementById('daily-done-badge').style.display = '';
+    document.getElementById('daily-complete-btn').classList.add('visible');
+  }
+}
+
+function toggleDailyBox(){
+  document.getElementById('daily-box').classList.toggle('open');
+}
+
+function setDailyDur(min){
+  daily.durMin = min;
+  daily.dur = min * 60;
+  daily.remaining = daily.dur;
+  document.querySelectorAll('.daily-dur-btn').forEach(b=>b.classList.toggle('active', b.textContent.trim()===min+' min'));
+  updateDailyTimerDisplay();
+}
+
+function updateDailyTimerDisplay(){
+  const m = Math.floor(daily.remaining / 60);
+  const s = daily.remaining % 60;
+  const el = document.getElementById('daily-timer');
+  if(el){
+    el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    el.className = 'daily-timer' + (daily.running?' running':'') + (daily.remaining===0?' done':'');
+  }
+}
+
+function toggleDailyTimer(){
+  if(daily.running){
+    clearInterval(daily.timerId);
+    daily.running = false;
+    const btn = document.getElementById('daily-timer-btn');
+    if(btn){ btn.textContent='▶ Continuar'; btn.classList.remove('running'); }
+    document.getElementById('daily-timer-sub').textContent = 'pausado';
+  } else {
+    if(daily.remaining <= 0){ daily.remaining = daily.dur; }
+    daily.running = true;
+    const btn = document.getElementById('daily-timer-btn');
+    if(btn){ btn.textContent='⏸ Pausar'; btn.classList.add('running'); }
+    document.getElementById('daily-timer-sub').textContent = 'em andamento…';
+    daily.timerId = setInterval(()=>{
+      daily.remaining--;
+      updateDailyTimerDisplay();
+      if(daily.remaining <= 0){
+        clearInterval(daily.timerId);
+        daily.running = false;
+        document.getElementById('daily-timer-sub').textContent = '✓ tempo completo!';
+        const btn = document.getElementById('daily-timer-btn');
+        if(btn){ btn.textContent='▶ Reiniciar'; btn.classList.remove('running'); }
+        document.getElementById('daily-complete-btn').classList.add('visible');
+        showToast('⏱ Daily concluído! Dê check nos exercícios.','green');
+        // beep de fim
+        try{
+          const ac = metro.ctx || new AudioContext();
+          const o=ac.createOscillator(),g=ac.createGain();
+          o.connect(g);g.connect(ac.destination);
+          o.frequency.value=1400;g.gain.setValueAtTime(0.4,ac.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.4);
+          o.start(ac.currentTime);o.stop(ac.currentTime+0.41);
+        }catch(e){}
+      }
+    }, 1000);
+  }
+}
+
+function renderDailyExercises(){
+  const dk = todayKey();
+  const container = document.getElementById('daily-ex-list');
+  if(!container) return;
+  let html = '';
+  daily.exercises.forEach((ex,i) => {
+    const ck = `${dk}_ex_${ex.id}`;
+    const checked = state.checks[ck];
+    html += `<div class="daily-ex-item${checked?' checked':''}" onclick="toggleDailyCheck('${ck}',${i})">
+      <div class="dcb"><span class="dcm">✓</span></div>
+      <div class="daily-ex-content">
+        <div class="daily-ex-name">${ex.name}</div>
+        <div class="daily-ex-desc">${ex.desc}</div>
+        <div class="daily-ex-tag">${ex.tag}</div>
+      </div>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function toggleDailyCheck(ck, idx){
+  state.checks[ck] = !state.checks[ck];
+  save(); updateStats();
+  const items = document.querySelectorAll('.daily-ex-item');
+  if(items[idx]){
+    items[idx].classList.toggle('checked', state.checks[ck]);
+    const dcm = items[idx].querySelector('.dcm');
+    if(dcm) dcm.style.display = state.checks[ck]?'block':'none';
+    const name = items[idx].querySelector('.daily-ex-name');
+    if(name){ name.style.color=state.checks[ck]?'var(--green)':'var(--text)'; name.style.textDecoration=state.checks[ck]?'line-through':'none'; name.style.opacity=state.checks[ck]?'0.7':'1';}
+  }
+  // mostra botão de completar se todos marcados
+  const dk = todayKey();
+  const allDone = daily.exercises.every(ex => state.checks[`${dk}_ex_${ex.id}`]);
+  if(allDone) document.getElementById('daily-complete-btn').classList.add('visible');
+}
+
+function completeDailyBox(){
+  const dk = todayKey();
+  state.done[dk] = true;
+  save(); updateStats(); buildMiniCal(); renderDailyStreakDots();
+  document.getElementById('daily-done-badge').style.display = '';
+  showToast('🎸 Daily feito! Streak mantido.','green');
+}
+
+function renderDailyStreakDots(){
+  const container = document.getElementById('daily-streak-dots');
+  if(!container) return;
+  let html = '';
+  for(let i=6; i>=0; i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const dk = `daily_${d.getFullYear()}_${d.getMonth()}_${d.getDate()}`;
+    const isToday = i===0;
+    const done = state.done[dk];
+    html += `<div class="daily-dot${done?' done':''}${isToday&&!done?' today':''}" title="${d.toLocaleDateString('pt-BR',{weekday:'short'})}"></div>`;
+  }
+  container.innerHTML = html;
+}
+
+// INIT
+async function init(){
+  // mostra loading
+  updateSyncIndicator('saving');
+  document.getElementById('session-content').innerHTML = '<div class="empty"><div class="empty-icon" style="font-size:24px;animation:spin 1s linear infinite">⟳</div>Carregando seus dados...</div>';
+
+  // tenta carregar da nuvem; se falhar, usa localStorage
+  await loadFromCloud();
+
+  buildMiniCal(); updateStats(); initDailyBox();
+  updateSyncIndicator('saved');
+
+  const savedCourse = state.course || 0;
+  currentCourse = savedCourse;
+  document.querySelectorAll('.course-sel-btn').forEach((b,i)=>b.classList.toggle('active',i===savedCourse));
+  if(savedCourse === 1){
+    renderCourse2Nav();
+    setMod(state.mod || 1);
+  } else {
+    renderCourse1Nav();
+    setPhase(state.phase||0);
+  }
+}
+
+// animação de loading
+const style = document.createElement('style');
+style.textContent = '@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }';
+document.head.appendChild(style);
+
+// Sobrescrever setCourse para salvar no state
+const _setCourse = setCourse;
+window.setCourse = function(n){
+  state.course = n; save(); _setCourse(n);
+};
+init();
+</script>
+</body>
+</html>
